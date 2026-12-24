@@ -1,0 +1,31 @@
+﻿# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Build outputs
+**/bin/
+**/obj/
+**/Debug/
+**/Release/
+**/publish/
+
+# Secrets and local configuration
+appsettings.json
+appsettings.*.json
+!appsettings.example.json
+**/Firebase/firebase-admin.json
+*.pfx
+*.p12
+*.key
+*.pem
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+
+# NuGet
+**/packages/
+
+ParentControl.Web/wwwroot/voice/

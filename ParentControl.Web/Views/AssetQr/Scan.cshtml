@@ -1,0 +1,742 @@
+﻿@{
+    ViewData["Title"] = "Quét QR tài sản";
+
+    var sessionId =
+        ViewBag.SessionId as string ?? "";
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width,
+    initial-scale=1,
+    maximum-scale=1,
+    user-scalable=no" />
+
+    <title>Quét QR tài sản</title>
+
+    <style>
+
+            * {
+                box-sizing: border-box;
+            }
+
+            html,
+            body {
+                margin: 0;
+                padding: 0;
+                width: 100%;
+                min-height: 100%;
+                font-family: Arial, sans-serif;
+                background: #111827;
+                color: white;
+            }
+
+            .page {
+                width: 100%;
+                min-height: 100vh;
+                padding: 15px;
+            }
+
+            .title {
+                text-align: center;
+                font-size: 23px;
+                font-weight: bold;
+                margin-bottom: 10px;
+            }
+
+            .status {
+                text-align: center;
+                padding: 12px;
+                border-radius: 10px;
+                margin-bottom: 15px;
+                background: #374151;
+            }
+
+                .status.success {
+                    background: #166534;
+                }
+
+                .status.error {
+                    background: #991b1b;
+                }
+
+            .camera-box {
+                position: relative;
+                width: 100%;
+                max-width: 600px;
+                margin: 0 auto;
+                background: black;
+                border-radius: 15px;
+                overflow: hidden;
+            }
+
+            #video {
+                display: block;
+                width: 100%;
+                height: auto;
+                min-height: 300px;
+                object-fit: cover;
+                background: black;
+            }
+
+            #canvas {
+                display: none;
+            }
+
+            .scan-frame {
+                position: absolute;
+                left: 10%;
+                right: 10%;
+                top: 25%;
+                height: 50%;
+                border: 3px solid #22c55e;
+                border-radius: 15px;
+                box-shadow: 0 0 0 9999px rgba(0, 0, 0, .35);
+                pointer-events: none;
+            }
+
+            .scan-line {
+                position: absolute;
+                left: 0;
+                right: 0;
+                top: 50%;
+                height: 2px;
+                background: #22c55e;
+                box-shadow: 0 0 8px #22c55e;
+            }
+
+            .result {
+                display: none;
+                margin-top: 18px;
+                padding: 18px;
+                background: white;
+                color: #111827;
+                border-radius: 14px;
+            }
+
+            .result-title {
+                font-size: 18px;
+                font-weight: bold;
+                margin-bottom: 10px;
+            }
+
+            .result-code {
+                font-size: 24px;
+                font-weight: bold;
+                color: #047857;
+                word-break: break-all;
+            }
+
+            .session {
+                margin-top: 12px;
+                font-size: 11px;
+                color: #9ca3af;
+                word-break: break-all;
+            }
+
+            .button {
+                width: 100%;
+                max-width: 600px;
+                display: block;
+                margin: 15px auto 0;
+                padding: 14px;
+                border: none;
+                border-radius: 10px;
+                background: #2563eb;
+                color: white;
+                font-size: 17px;
+                font-weight: bold;
+            }
+
+                .button:disabled {
+                    opacity: .5;
+                }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="page">
+
+        <div class="title">
+            📱 Quét QR tài sản
+        </div>
+
+        <div id="status"
+             class="status">
+
+            Đang khởi động camera...
+
+        </div>
+
+
+        <div class="camera-box">
+
+            <video id="video"
+                   autoplay
+                   playsinline>
+            </video>
+
+            <canvas id="canvas"></canvas>
+
+            <div class="scan-frame">
+
+                <div class="scan-line"></div>
+
+            </div>
+
+        </div>
+
+
+        <button id="btnStartCamera"
+                class="button"
+                type="button">
+
+            📷 Bật camera
+
+        </button>
+
+
+        <div id="result"
+             class="result">
+
+            <div class="result-title">
+                Đã nhận mã tài sản
+            </div>
+
+            <div id="resultCode"
+                 class="result-code">
+            </div>
+
+        </div>
+
+
+        <div class="session">
+
+            SessionId:
+            @sessionId
+
+        </div>
+
+    </div>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js">
+    </script>
+
+
+    <script>
+
+            const sessionId =
+                @Html.Raw(
+                System.Text.Json.JsonSerializer.Serialize(
+                sessionId
+                )
+                );
+
+
+            const video =
+                document.getElementById(
+                    "video"
+                );
+
+
+            const canvas =
+                document.getElementById(
+                    "canvas"
+                );
+
+
+            const ctx =
+                canvas.getContext(
+                    "2d",
+                    {
+                        willReadFrequently: true
+                    }
+                );
+
+
+            const status =
+                document.getElementById(
+                    "status"
+                );
+
+
+            const result =
+                document.getElementById(
+                    "result"
+                );
+
+
+            const resultCode =
+                document.getElementById(
+                    "resultCode"
+                );
+
+
+            const btnStartCamera =
+                document.getElementById(
+                    "btnStartCamera"
+                );
+
+
+            let stream = null;
+
+            let scanning = false;
+
+            let alreadySent = false;
+
+
+            /*
+             * =====================================================
+             * BẬT CAMERA
+             * =====================================================
+             */
+
+            async function startCamera() {
+
+                if (!sessionId) {
+
+                    status.className =
+                        "status error";
+
+                    status.textContent =
+                        "Thiếu SessionId.";
+
+                    return;
+
+                }
+
+
+                try {
+
+                    status.className =
+                        "status";
+
+                    status.textContent =
+                        "Đang xin quyền sử dụng camera...";
+
+
+                    stream =
+                        await navigator.mediaDevices
+                            .getUserMedia({
+
+                                video: {
+                                    facingMode: {
+                                        ideal: "environment"
+                                    },
+
+                                    width: {
+                                        ideal: 1280
+                                    },
+
+                                    height: {
+                                        ideal: 720
+                                    }
+
+                                },
+
+                                audio: false
+
+                            });
+
+
+                    video.srcObject =
+                        stream;
+
+
+                    await video.play();
+
+
+                    scanning =
+                        true;
+
+
+                    btnStartCamera.disabled =
+                        true;
+
+
+                    status.className =
+                        "status success";
+
+                    status.textContent =
+                        "Đưa mã QR tài sản vào khung xanh.";
+
+
+                    requestAnimationFrame(
+                        scanLoop
+                    );
+
+                }
+                catch (error) {
+
+                    console.error(
+                        "Camera:",
+                        error
+                    );
+
+
+                    status.className =
+                        "status error";
+
+
+                    status.textContent =
+                        "Không mở được camera: " +
+                        (
+                            error.message ||
+                            error
+                        );
+
+                }
+
+            }
+
+
+            /*
+             * =====================================================
+             * QUÉT QR
+             * =====================================================
+             */
+
+            function scanLoop() {
+
+                if (!scanning) {
+                    return;
+                }
+
+
+                if (
+                    video.readyState >=
+                    HTMLMediaElement.HAVE_ENOUGH_DATA
+                ) {
+
+                    const width =
+                        video.videoWidth;
+
+
+                    const height =
+                        video.videoHeight;
+
+
+                    if (
+                        width > 0 &&
+                        height > 0
+                    ) {
+
+                        canvas.width =
+                            width;
+
+                        canvas.height =
+                            height;
+
+
+                        ctx.drawImage(
+                            video,
+                            0,
+                            0,
+                            width,
+                            height
+                        );
+
+
+                        const imageData =
+                            ctx.getImageData(
+                                0,
+                                0,
+                                width,
+                                height
+                            );
+
+
+                        const code =
+                            jsQR(
+                                imageData.data,
+                                imageData.width,
+                                imageData.height,
+                                {
+                                    inversionAttempts:
+                                        "attemptBoth"
+                                }
+                            );
+
+
+                        if (
+                            code &&
+                            code.data
+                        ) {
+
+                            handleQr(
+                                code.data
+                            );
+
+                            return;
+
+                        }
+
+                    }
+
+                }
+
+
+                requestAnimationFrame(
+                    scanLoop
+                );
+
+            }
+
+
+            /*
+             * =====================================================
+             * XỬ LÝ QR
+             * =====================================================
+             */
+
+            async function handleQr(
+                qrText
+            ) {
+
+                if (alreadySent) {
+                    return;
+                }
+
+
+                const value =
+                    String(qrText || "")
+                        .trim();
+
+
+                console.log(
+                    "QR:",
+                    value
+                );
+
+
+                /*
+                 * Chỉ nhận dạng mã AssetItemCode
+                 * dạng:
+                 *
+                 * 60110059-2
+                 */
+
+                if (
+                    !/^[A-Za-z0-9_]+-[0-9]+$/
+                        .test(value)
+                ) {
+
+                    status.className =
+                        "status error";
+
+                    status.textContent =
+                        "QR này không phải mã tài sản hợp lệ.";
+
+
+                    requestAnimationFrame(
+                        scanLoop
+                    );
+
+
+                    return;
+
+                }
+
+
+                alreadySent =
+                    true;
+
+
+                scanning =
+                    false;
+
+
+                status.className =
+                    "status";
+
+                status.textContent =
+                    "Đã nhận mã. Đang gửi về máy tính...";
+
+
+                result.style.display =
+                    "block";
+
+
+                resultCode.textContent =
+                    value;
+
+
+                await sendScanResult(
+                    value
+                );
+
+            }
+
+
+            /*
+             * =====================================================
+             * GỬI MÃ VỀ SERVER
+             * =====================================================
+             */
+
+            async function sendScanResult(
+                assetItemCode
+            ) {
+
+                try {
+
+                    const response =
+                        await fetch(
+                            "/api/assetqr/scan-result",
+                            {
+
+                                method: "POST",
+
+                                headers: {
+                                    "Content-Type":
+                                        "application/json"
+                                },
+
+                                body:
+                                    JSON.stringify({
+
+                                        sessionId:
+                                            sessionId,
+
+                                        assetItemCode:
+                                            assetItemCode
+
+                                    })
+
+                            }
+                        );
+
+
+                    const data =
+                        await response.json();
+
+
+                    if (
+                        !response.ok ||
+                        !data.success
+                    ) {
+
+                        throw new Error(
+                            data.message ||
+                            "Không gửi được mã tài sản."
+                        );
+
+                    }
+
+
+                    status.className =
+                        "status success";
+
+
+                    status.textContent =
+                        "Đã gửi mã " +
+                        assetItemCode +
+                        " về máy tính.";
+
+
+                    stopCamera();
+
+                }
+                catch (error) {
+
+                    console.error(
+                        "SendScanResult:",
+                        error
+                    );
+
+
+                    alreadySent =
+                        false;
+
+
+                    scanning =
+                        true;
+
+
+                    status.className =
+                        "status error";
+
+
+                    status.textContent =
+                        error.message ||
+                        "Không gửi được mã về máy tính.";
+
+
+                    requestAnimationFrame(
+                        scanLoop
+                    );
+
+                }
+
+            }
+
+
+            /*
+             * =====================================================
+             * DỪNG CAMERA
+             * =====================================================
+             */
+
+            function stopCamera() {
+
+                scanning =
+                    false;
+
+
+                if (stream) {
+
+                    stream
+                        .getTracks()
+                        .forEach(
+                            track =>
+                                track.stop()
+                        );
+
+
+                    stream =
+                        null;
+
+                }
+
+
+                video.srcObject =
+                    null;
+
+            }
+
+
+            btnStartCamera
+                .addEventListener(
+                    "click",
+                    startCamera
+                );
+
+
+            /*
+             * Tự mở camera khi trang load.
+             */
+
+            window.addEventListener(
+                "load",
+                function() {
+
+                    startCamera();
+
+                }
+            );
+
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,2565 @@
+﻿@{
+    ViewData["Title"] = "Trò chơi học tập";
+}
+
+<!DOCTYPE html> 
+<html lang="vi"> 
+<head> 
+    <meta charset="utf-8"> 
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="tv-mode" content="true"> 
+    <title>Vui học lớp 1</title> 
+    <style> 
+    * { box-sizing: border-box; } 
+    html, body { 
+        margin: 0; padding: 0; width: 100%; min-height: 100%; 
+        font-family: Arial, Helvetica, sans-serif; 
+        background: linear-gradient(135deg, #dff6ff, #fff8d9, #e7ffe7); 
+        color: #18324a; 
+    } 
+    body { min-height: 100vh; overflow-x: hidden; } 
+    button { font-family: Arial, Helvetica, sans-serif; cursor: pointer; -webkit-tap-highlight-color: transparent; } 
+ 
+    #tvTest { 
+        position: fixed; top: 10px; left: 10px; z-index: 99999; 
+        background: #ffffff; color: #111111; padding: 10px 18px; 
+        border-radius: 12px; font-size: 18px; font-weight: bold; 
+        box-shadow: 0 4px 15px rgba(0,0,0,.25); transition: opacity .5s ease; 
+    } 
+ 
+    #homeScreen { width: 100%; min-height: 100vh; padding: 35px 30px 60px; } 
+    .welcome { text-align: center; margin-bottom: 38px; } 
+    .welcome h1 { 
+        margin: 0; font-size: clamp(42px, 5vw, 82px); line-height: 1.1; 
+        color: #1261a0; text-shadow: 3px 4px 0 #ffffff; 
+    } 
+    .welcome p { 
+        margin: 15px 0 0; font-size: clamp(22px, 2.3vw, 38px); 
+        font-weight: bold; color: #40566b; 
+    } 
+ 
+    .game-menu { 
+        width: min(1700px, 100%); margin: 0 auto; 
+        display: grid; 
+        grid-template-columns: repeat(3, minmax(0, 1fr)); 
+        gap: 28px; 
+    } 
+ 
+    .game-card { 
+        width: 100%; 
+        min-width: 0; 
+        min-height: 245px; 
+        border: 0; 
+        border-radius: 32px; 
+        background: #ffffff; 
+        box-shadow: 0 10px 28px rgba(0,0,0,.14), inset 0 0 0 3px rgba(255,255,255,.8); 
+        padding: 25px; 
+        display: flex; 
+        flex-direction: column; 
+        align-items: center; 
+        justify-content: center; 
+        text-align: center; 
+        position: relative; 
+        overflow: hidden; 
+        transition: transform .15s ease, box-shadow .15s ease; 
+    } 
+    .game-card:hover { transform: translateY(-5px) scale(1.02); box-shadow: 0 18px 38px rgba(0,0,0,.20); } 
+    .game-card:active { transform: scale(.97); } 
+    .game-card.tv-focused { 
+        outline: 7px solid #ff9800; outline-offset: 5px; transform: scale(1.045); 
+        box-shadow: 0 18px 45px rgba(255,152,0,.45); 
+    } 
+ 
+    .game-icon { 
+        width: 115px; height: 115px; margin-bottom: 18px; 
+        display: flex; align-items: center; justify-content: center; 
+        border-radius: 28px; background: #f2f8ff; color: #1261a0; 
+        font-size: 48px; font-weight: 900; line-height: 1; flex-shrink: 0; 
+    } 
+    .icon-number { font-size: 48px; font-weight: 900; } 
+    .icon-plus { font-size: 90px; font-weight: 900; } 
+    .icon-letters { font-size: 42px; font-weight: 900; letter-spacing: 3px; } 
+    .icon-puzzle { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; width: 88px; height: 88px; background: transparent; border-radius: 0; } 
+    .icon-puzzle span { display: block; border-radius: 13px; } 
+    .icon-puzzle span:nth-child(1) { background: #ff7675; } 
+    .icon-puzzle span:nth-child(2) { background: #74b9ff; } 
+    .icon-puzzle span:nth-child(3) { background: #55efc4; } 
+    .icon-puzzle span:nth-child(4) { background: #ffeaa7; } 
+    .icon-minus { font-size: 90px; font-weight: 900; } 
+    .icon-compare { font-size: 55px; font-weight: 900; letter-spacing: 6px; } 
+    .icon-beforeafter { font-size: 30px; font-weight: 900; letter-spacing: 2px; white-space: nowrap; } 
+    .icon-firstletter { 
+        width: 90px; height: 90px; border-radius: 50%; background: #ffcc66; 
+        color: #8a4b00; font-size: 55px; font-weight: 900; 
+    } 
+    .icon-shape { 
+        width: 0; height: 0; background: transparent; 
+        border-left: 45px solid transparent; border-right: 45px solid transparent; 
+        border-bottom: 85px solid #ff7675; border-radius: 0; 
+    } 
+    .icon-color { 
+        width: 90px; height: 90px; border-radius: 50%; 
+        background: linear-gradient(135deg, #ff4d4d 0%, #ffcc00 25%, #55d66b 50%, #4da6ff 75%, #9b59ff 100%); 
+        border: 7px solid #ffffff; box-shadow: 0 4px 15px rgba(0,0,0,.20); 
+    } 
+    .icon-clock { 
+        position: relative; width: 90px; height: 90px; border-radius: 50%; 
+        border: 8px solid #1261a0; background: #ffffff; 
+    } 
+    .icon-clock::before { 
+        content: ""; position: absolute; width: 6px; height: 29px; background: #1261a0; 
+        left: 50%; top: 14px; transform: translateX(-50%); transform-origin: bottom center; border-radius: 5px; 
+    } 
+    .icon-clock::after { 
+        content: ""; position: absolute; width: 27px; height: 6px; background: #1261a0; 
+        left: 50%; top: 50%; transform: translateY(-50%) rotate(25deg); transform-origin: left center; border-radius: 5px; 
+    } 
+    .icon-memory { 
+        position: relative; width: 90px; height: 90px; background: #e9d5ff; 
+        border-radius: 22px; color: #8e44ad; font-size: 58px; font-weight: 900; 
+        display: flex; align-items: center; justify-content: center; 
+    } 
+    .icon-matrix { 
+        display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); 
+        gap: 5px; width: 88px; height: 88px; background: transparent; 
+    } 
+    .icon-matrix span { 
+        display: flex; align-items: center; justify-content: center; border-radius: 7px; 
+        font-size: 20px; font-weight: 900; color: #ffffff; 
+    } 
+    .icon-matrix span:nth-child(1) { background: #ff7675; } 
+    .icon-matrix span:nth-child(2) { background: #74b9ff; } 
+    .icon-matrix span:nth-child(3) { background: #55efc4; } 
+    .icon-matrix span:nth-child(4) { background: #a29bfe; } 
+    .icon-matrix span:nth-child(5) { background: #fdcb6e; color: #7a4d00; } 
+    .icon-matrix span:nth-child(6) { background: #81ecec; color: #1261a0; } 
+    .icon-matrix span:nth-child(7) { background: #fab1a0; } 
+    .icon-matrix span:nth-child(8) { background: #74b9ff; } 
+    .icon-matrix span:nth-child(9) { background: #55efc4; } 
+    .icon-rubik { 
+        width: 90px; height: 90px; border-radius: 16px; 
+        background: linear-gradient(135deg, #ef4444 0%, #22c55e 25%, #3b82f6 50%, #ffd92f 75%, #ff922b 100%); 
+        border: 5px solid #ffffff; box-shadow: 0 4px 15px rgba(0,0,0,.20); 
+        display: flex; align-items: center; justify-content: center; 
+        font-size: 42px; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,.3); 
+    } 
+ 
+    .game-card-title { 
+        font-size: clamp(27px, 2.3vw, 42px); font-weight: 900; line-height: 1.15; color: #18324a; 
+    } 
+    .game-card-desc { 
+        margin-top: 9px; font-size: clamp(18px, 1.55vw, 28px); color: #637689; font-weight: bold; line-height: 1.2; 
+    } 
+ 
+    #gameScreen { display: none; min-height: 100vh; width: 100%; padding: 25px 30px 45px; } 
+    .game-box { 
+        width: min(1650px, 100%); margin: 0 auto; 
+        background: rgba(255, 255, 255, .97); border-radius: 38px; padding: 38px; 
+        box-shadow: 0 15px 45px rgba(0,0,0,.16); 
+    } 
+    .game-header { 
+        display: flex; align-items: center; justify-content: space-between; gap: 25px; flex-wrap: wrap; margin-bottom: 25px; 
+    } 
+    .game-title { font-size: clamp(38px, 4vw, 68px); font-weight: 900; color: #1261a0; } 
+    .score-box { 
+        background: #fff4b8; border-radius: 22px; padding: 15px 28px; 
+        font-size: clamp(24px, 2.4vw, 38px); font-weight: 900; color: #8a5a00; 
+    } 
+    .progress-area { margin: 12px 0 30px; } 
+    .progress-text { 
+        text-align: center; font-size: clamp(22px, 2vw, 32px); font-weight: bold; margin-bottom: 10px; 
+    } 
+    .progress-bar { height: 24px; width: 100%; background: #e5edf3; border-radius: 999px; overflow: hidden; } 
+    .progress-fill { 
+        height: 100%; width: 0%; 
+        background: linear-gradient(90deg, #49c6ff, #6ee7b7, #ffd166); 
+        border-radius: 999px; transition: width .3s ease; 
+    } 
+    .question-area { text-align: center; padding: 25px 10px; } 
+    #question { 
+        font-size: clamp(48px, 6vw, 100px); font-weight: 900; color: #18324a; 
+        min-height: 115px; display: flex; justify-content: center; align-items: center; line-height: 1.15; 
+    } 
+    #questionSub { 
+        font-size: clamp(25px, 2.7vw, 44px); color: #657789; font-weight: bold; 
+        margin-top: 12px; word-break: break-word; line-height: 1.3; 
+    } 
+    .matrix-question { 
+        width: min(620px, 92vw); margin: 10px auto 25px; 
+        display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 12px; 
+    } 
+    .matrix-cell { 
+        aspect-ratio: 1 / 1; min-width: 0; border-radius: 20px; 
+        background: linear-gradient(145deg, #eef8ff, #ffffff); 
+        border: 4px solid #b9dff5; box-shadow: 0 7px 18px rgba(0,0,0,.12); 
+        display: flex; align-items: center; justify-content: center; 
+        font-size: clamp(32px, 4.5vw, 62px); font-weight: 900; color: #1261a0; 
+    } 
+    .matrix-cell.missing { 
+        background: #fff8d8; border: 5px dashed #ff9800; color: #ff9800; 
+        font-size: clamp(40px, 5vw, 70px); 
+    } 
+    .answers { 
+        display: grid; grid-template-columns: repeat(2, 1fr); gap: 25px; margin-top: 30px; transition: opacity .2s ease; 
+    } 
+    .answer-button { 
+        min-height: 125px; border: 0; border-radius: 28px; background: #f7fbff; 
+        box-shadow: 0 8px 22px rgba(0,0,0,.13); 
+        font-size: clamp(32px, 3.5vw, 58px); font-weight: 900; color: #16415f; 
+        padding: 18px 25px; transition: transform .12s ease, background .12s ease; 
+    } 
+    .answer-button:hover { transform: translateY(-4px); background: #ffffff; } 
+    .answer-button:active { transform: scale(.96); } 
+    .answer-button.tv-focused { 
+        outline: 7px solid #ff9800; outline-offset: 5px; transform: scale(1.045); background: #fff8d8; 
+    } 
+    .answer-button:disabled { cursor: default; } 
+    .feedback { 
+        min-height: 70px; text-align: center; margin-top: 25px; 
+        font-size: clamp(28px, 3vw, 48px); font-weight: 900; 
+    } 
+    .button-row { 
+        display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-top: 30px; 
+    } 
+    .big-button { 
+        border: 0; border-radius: 22px; padding: 18px 34px; 
+        font-size: clamp(23px, 2.2vw, 36px); font-weight: 900; 
+        background: #1261a0; color: white; box-shadow: 0 7px 18px rgba(0,0,0,.20); 
+    } 
+    .big-button:hover { filter: brightness(1.08); } 
+    .big-button:active { transform: scale(.96); } 
+    .big-button.tv-focused { outline: 7px solid #ff9800; outline-offset: 5px; } 
+    #resultBox { 
+        display: none; text-align: center; margin-top: 30px; padding: 35px; 
+        background: #fffbea; border-radius: 30px; border: 4px solid #ffe08a; 
+    } 
+    #resultTitle { font-size: clamp(38px, 4vw, 65px); font-weight: 900; color: #1261a0; } 
+    #resultScore { 
+        font-size: clamp(45px, 5vw, 85px); font-weight: 900; margin-top: 12px; color: #e67e22; 
+    } 
+    #fireworksLayer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 9990; } 
+    .firework-particle { 
+        position: absolute; width: 12px; height: 12px; border-radius: 50%; pointer-events: none; 
+        animation: fireworkMove 900ms ease-out forwards; 
+    } 
+    @@keyframes fireworkMove { 
+        0% { transform: translate(0,0) scale(1); opacity: 1; } 
+        100% { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0; } 
+    } 
+ 
+    /* STAR CATCH */ 
+    .star-arena { 
+        position: relative; width: 100%; height: 430px; margin: 20px auto; border-radius: 32px; 
+        overflow: hidden; background: linear-gradient(180deg,#101b4b,#243b73 55%,#10172f); 
+        border: 5px solid #9bdcff; box-shadow: inset 0 0 35px rgba(0,0,0,.35); cursor: none; 
+    } 
+    .star-item { 
+        position: absolute; width: 70px; height: 70px; border: 0; background: transparent; 
+        font-size: 58px; line-height: 1; user-select: none; pointer-events: none; z-index: 3; 
+        filter: drop-shadow(0 4px 10px rgba(255,220,0,.65)); 
+    } 
+    .catcher { 
+        position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); 
+        width: 130px; height: 58px; z-index: 5; pointer-events: none; font-size: 48px; 
+        line-height: 58px; text-align: center; filter: drop-shadow(0 5px 5px rgba(0,0,0,.35)); 
+    } 
+    .star-instruction { 
+        text-align: center; font-size: clamp(23px,2.6vw,40px); font-weight: 900; color: #1261a0; margin: 8px 0 18px; 
+    } 
+ 
+    /* RACE 3D */ 
+    .race-track { 
+        position: relative; 
+        width: 100%; 
+        height: 340px; 
+        margin: 12px auto 18px; 
+        border-radius: 28px; 
+        overflow: hidden; 
+        border: 5px solid #2d6a4f; 
+        background: linear-gradient(180deg, 
+            #87ceeb 0%, #b8e0f0 28%, 
+            #90be6d 28%, #90be6d 32%, 
+            #6a994e 32%, #6a994e 100%); 
+        perspective: 600px; 
+        perspective-origin: 50% 40%; 
+        box-shadow: inset 0 -30px 60px rgba(0,0,0,.15), 0 10px 28px rgba(0,0,0,.18); 
+    } 
+    .race-sky-cloud { 
+        position: absolute; 
+        background: rgba(255,255,255,.85); 
+        border-radius: 50px; 
+        filter: blur(1px); 
+        z-index: 1; 
+        pointer-events: none; 
+    } 
+    .race-road-3d { 
+        position: absolute; 
+        left: 50%; 
+        bottom: 0; 
+        width: 140%; 
+        height: 72%; 
+        transform: translateX(-50%) rotateX(58deg); 
+        transform-origin: 50% 100%; 
+        transform-style: preserve-3d; 
+        background: 
+            linear-gradient(90deg, 
+                transparent 0%, transparent 18%, 
+                #3d3d3d 18%, #3d3d3d 82%, 
+                transparent 82%, transparent 100%); 
+        z-index: 2; 
+    } 
+    .race-road-3d::before { 
+        content: ""; 
+        position: absolute; 
+        inset: 0; 
+        background: 
+            repeating-linear-gradient(0deg, 
+                transparent 0, transparent 28px, 
+                rgba(255,255,255,.9) 28px, rgba(255,255,255,.9) 36px); 
+        mask-image: linear-gradient(90deg, transparent 0%, transparent 46%, #000 48%, #000 52%, transparent 54%, transparent 100%); 
+        -webkit-mask-image: linear-gradient(90deg, transparent 0%, transparent 46%, #000 48%, #000 52%, transparent 54%, transparent 100%); 
+        animation: raceDash 1.2s linear infinite; 
+    } 
+    @@keyframes raceDash { 
+        from { background-position: 0 0; } 
+        to { background-position: 0 64px; } 
+    } 
+    .race-road-edge-l, .race-road-edge-r { 
+        position: absolute; 
+        bottom: 0; 
+        width: 8%; 
+        height: 72%; 
+        transform-origin: 50% 100%; 
+        z-index: 2; 
+        pointer-events: none; 
+    } 
+    .race-road-edge-l { 
+        left: 8%; 
+        transform: rotateX(58deg) skewY(-2deg); 
+        background: linear-gradient(90deg, #e63946, #ff6b6b); 
+        border-radius: 4px 0 0 0; 
+    } 
+    .race-road-edge-r { 
+        right: 8%; 
+        transform: rotateX(58deg) skewY(2deg); 
+        background: linear-gradient(90deg, #ff6b6b, #e63946); 
+        border-radius: 0 4px 0 0; 
+    } 
+    .race-finish-3d { 
+        position: absolute; 
+        left: 50%; 
+        top: 30%; 
+        width: 28%; 
+        height: 12%; 
+        transform: translateX(-50%) rotateX(58deg); 
+        transform-origin: 50% 50%; 
+        background: repeating-linear-gradient(90deg, #fff 0 12px, #111 12px 24px); 
+        border: 2px solid #222; 
+        z-index: 4; 
+        box-shadow: 0 0 12px rgba(255,255,255,.5); 
+        opacity: .95; 
+    } 
+    .race-cars-layer { 
+        position: absolute; 
+        left: 0; right: 0; 
+        top: 0; bottom: 0; 
+        z-index: 5; 
+        pointer-events: none; 
+    } 
+    .race-car { 
+        position: absolute; 
+        bottom: 2%; 
+        width: 52px; 
+        height: 72px; 
+        margin-left: -26px; 
+        transition: bottom .55s cubic-bezier(.22,.8,.28,1), transform .45s ease; 
+        z-index: 6; 
+        filter: drop-shadow(0 6px 8px rgba(0,0,0,.35)); 
+        transform-origin: center bottom; 
+    } 
+    /* Hai làn cố định: trái = Nhật Minh, phải = Ba/Mẹ — xe chạy từ dưới lên */
+    .race-car.p1 { left: 38%; } 
+    .race-car.p2 { left: 62%; } 
+    .race-car-body { 
+        position: relative; 
+        width: 100%; 
+        height: 100%; 
+        animation: carBob 1.4s ease-in-out infinite; 
+    } 
+    .race-car.p1 .race-car-body { animation-delay: 0s; } 
+    .race-car.p2 .race-car-body { animation-delay: .35s; } 
+    @@keyframes carBob { 
+        0%, 100% { transform: translateY(0); } 
+        50% { transform: translateY(-3px); } 
+    } 
+    /* Xe nhìn từ trên xuống, đầu hướng lên đích */
+    .race-car-shape { 
+        position: absolute; 
+        left: 50%; 
+        top: 0; 
+        width: 36px; 
+        height: 58px; 
+        margin-left: -18px; 
+        border-radius: 10px 10px 8px 8px; 
+        box-shadow: inset 0 2px 0 rgba(255,255,255,.35), inset 0 -3px 0 rgba(0,0,0,.15); 
+    } 
+    .race-car.p1 .race-car-shape { 
+        background: linear-gradient(180deg, #ff8c42 0%, #e85d04 40%, #d00000 100%); 
+    } 
+    .race-car.p2 .race-car-shape { 
+        background: linear-gradient(180deg, #4cc9f0 0%, #3a86ff 40%, #1d4ed8 100%); 
+    } 
+    .race-car-shape::before { 
+        /* kính xe phía trước (đầu xe = hướng lên) */
+        content: ""; 
+        position: absolute; 
+        left: 5px; right: 5px; 
+        top: 8px; 
+        height: 14px; 
+        border-radius: 6px 6px 4px 4px; 
+        background: linear-gradient(180deg, #a8dadc, #457b9d); 
+        box-shadow: inset 0 1px 2px rgba(255,255,255,.4); 
+    } 
+    .race-car-shape::after { 
+        /* cửa sổ sau */
+        content: ""; 
+        position: absolute; 
+        left: 6px; right: 6px; 
+        bottom: 10px; 
+        height: 12px; 
+        border-radius: 3px; 
+        background: linear-gradient(180deg, #6096ba, #274c77); 
+        opacity: .9; 
+    } 
+    .race-car-wheel { 
+        position: absolute; 
+        width: 8px; 
+        height: 14px; 
+        background: #222; 
+        border-radius: 2px; 
+        box-shadow: inset 0 0 0 1px #444; 
+    } 
+    .race-car-wheel.fl { left: -5px; top: 10px; } 
+    .race-car-wheel.fr { right: -5px; top: 10px; left: auto; } 
+    .race-car-wheel.bl { left: -5px; bottom: 8px; } 
+    .race-car-wheel.br { right: -5px; bottom: 8px; left: auto; } 
+    .race-car.boost .race-car-body { 
+        animation: carBoost .45s ease-out; 
+    } 
+    @@keyframes carBoost { 
+        0% { transform: scale(1) translateY(0); } 
+        40% { transform: scale(1.12) translateY(-12px); } 
+        100% { transform: scale(1) translateY(0); } 
+    } 
+    .race-car-smoke { 
+        position: absolute; 
+        left: 50%; 
+        bottom: -6px; 
+        margin-left: -9px; 
+        width: 18px; 
+        height: 18px; 
+        border-radius: 50%; 
+        background: rgba(180,180,180,.55); 
+        opacity: 0; 
+        pointer-events: none; 
+    } 
+    .race-car.boost .race-car-smoke { 
+        animation: smokePuff .5s ease-out; 
+    } 
+    @@keyframes smokePuff { 
+        0% { opacity: .7; transform: scale(.4) translateY(0); } 
+        100% { opacity: 0; transform: scale(1.5) translateY(18px); } 
+    } 
+    .race-status { 
+        text-align: center; font-size: clamp(22px,2.5vw,36px); font-weight: 900; color: #1261a0; margin: 8px 0 14px; 
+    } 
+    .race-players { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 10px; } 
+    .race-player-panel { 
+        border-radius: 24px; padding: 16px; background: #f7fbff; 
+        border: 4px solid #b9dff5; box-shadow: 0 7px 18px rgba(0,0,0,.10); 
+        transition: transform .2s, box-shadow .2s; 
+    } 
+    .race-player-panel.p1 { border-color: #ff9f43; background: linear-gradient(160deg, #fff8f0, #fff); } 
+    .race-player-panel.p2 { border-color: #5dade2; background: linear-gradient(160deg, #f0f8ff, #fff); } 
+    .race-player-panel.correct-flash { 
+        transform: scale(1.03); 
+        box-shadow: 0 0 0 4px rgba(46, 204, 113, .45), 0 10px 24px rgba(0,0,0,.15); 
+    } 
+    .race-player-title { text-align: center; font-size: clamp(24px,2.5vw,36px); font-weight: 900; margin-bottom: 8px; } 
+    .race-player-question { text-align: center; font-size: clamp(30px,3vw,48px); font-weight: 900; margin-bottom: 10px; } 
+    .race-player-answers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } 
+    .race-answer { 
+        min-height: 72px; border: 0; border-radius: 18px; background: #fff; 
+        box-shadow: 0 5px 14px rgba(0,0,0,.12); font-size: clamp(24px,2.3vw,38px); 
+        font-weight: 900; color: #16415f; cursor: pointer; 
+        transition: transform .12s, background .12s; 
+    } 
+    .race-answer:hover { transform: translateY(-3px) scale(1.03); background: #fff8d8; } 
+    .race-answer:disabled { opacity: .65; cursor: default; } 
+    .race-score { text-align:center; font-size: clamp(22px,2vw,32px); font-weight:900; margin-top:7px; } 
+ 
+    /* ========== RUBIK 2x2 (3D) ========== */ 
+    .rubik-wrap { text-align: center; width: 100%; } 
+    .rubik-status { 
+        min-height: 45px; font-size: clamp(22px, 2.4vw, 32px); font-weight: 900; 
+        color: #7d3c98; margin: 10px 0 18px; 
+    } 
+    .cube3d-scene { 
+        --cube-size: 220px; 
+        width: 360px; 
+        height: 360px; 
+        max-width: 90vw; 
+        max-height: 90vw; 
+        margin: 10px auto 22px; 
+        perspective: 1000px; 
+        perspective-origin: 50% 45%; 
+        cursor: grab; 
+        touch-action: none; 
+        user-select: none; 
+        display: flex; 
+        align-items: center; 
+        justify-content: center; 
+        overflow: visible; 
+        position: relative;
+    } 
+    .cube3d-scene:active { cursor: grabbing; }
+    .cube3d-scene::before {
+        content: "RUBIK 2×2";
+        position: absolute;
+        left: 50%;
+        bottom: -8px;
+        transform: translateX(-50%);
+        font-size: 13px;
+        font-weight: 900;
+        color: #7d3c98;
+        opacity: .65;
+        pointer-events: none;
+    }
+ 
+    .cube3d { 
+        width: var(--cube-size); 
+        height: var(--cube-size); 
+        position: relative; 
+        transform-style: preserve-3d; 
+        transition: transform 0.06s linear; 
+        flex: 0 0 var(--cube-size);
+    } 
+    .cube3d-face { 
+        position: absolute; 
+        width: var(--cube-size); 
+        height: var(--cube-size); 
+        left: 0; 
+        top: 0; 
+        display: grid; 
+        grid-template-columns: repeat(2, 1fr); 
+        grid-template-rows: repeat(2, 1fr); 
+        gap: 6px; 
+        padding: 7px; 
+        box-sizing: border-box; 
+        background: #111111; 
+        border: 4px solid #050505; 
+        backface-visibility: visible; 
+        transform-style: preserve-3d;
+    } 
+    .cube3d-face::after { 
+        content: attr(data-face); 
+        position: absolute; 
+        bottom: 4px; right: 6px; 
+        font-size: 12px; font-weight: 900; 
+        color: rgba(0,0,0,.45); 
+        pointer-events: none; 
+        z-index: 2; 
+        text-shadow: 0 0 2px #fff; 
+    } 
+    .cube3d-face.face-U { transform: rotateX(90deg) translateZ(calc(var(--cube-size) / 2)); } 
+    .cube3d-face.face-D { transform: rotateX(-90deg) translateZ(calc(var(--cube-size) / 2)); } 
+    .cube3d-face.face-F { transform: rotateY(0deg) translateZ(calc(var(--cube-size) / 2)); } 
+    .cube3d-face.face-B { transform: rotateY(180deg) translateZ(calc(var(--cube-size) / 2)); } 
+    .cube3d-face.face-R { transform: rotateY(90deg) translateZ(calc(var(--cube-size) / 2)); } 
+    .cube3d-face.face-L { transform: rotateY(-90deg) translateZ(calc(var(--cube-size) / 2)); }
+    .cube3d-face.face-F { box-shadow: 0 0 0 2px rgba(255,255,255,.18), 0 18px 40px rgba(0,0,0,.28); }
+ 
+    .sticker { 
+        border-radius: 8px; 
+        width: 100%; 
+        height: 100%; 
+        min-width: 10px; 
+        min-height: 10px; 
+        box-shadow: inset 0 0 0 2px rgba(0,0,0,.2), 0 1px 3px rgba(0,0,0,.25); 
+        display: block; 
+    } 
+    .white { background: #f5f5f5 !important; } 
+    .yellow { background: #ffd92f !important; } 
+    .red { background: #ef4444 !important; } 
+    .orange { background: #ff922b !important; } 
+    .blue { background: #3b82f6 !important; } 
+    .green { background: #22c55e !important; } 
+    .view-controls { 
+        display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; 
+        margin: 0 auto 14px; max-width: 520px; 
+    } 
+    .view-btn { 
+        min-width: 56px; min-height: 48px; padding: 10px 14px; border: none; border-radius: 12px; 
+        background: #5c6bc0; color: white; font-size: 18px; font-weight: 900; 
+        cursor: pointer; box-shadow: 0 3px 10px rgba(0,0,0,.15); 
+    } 
+    .view-btn:hover { filter: brightness(1.1); transform: translateY(-2px); } 
+    .view-btn:active { transform: scale(.96); } 
+    .view-btn.tv-focused { outline: 5px solid #ff9800; outline-offset: 3px; } 
+    .view-hint { 
+        font-size: clamp(14px, 1.6vw, 18px); color: #637689; font-weight: bold; 
+        margin: 0 0 8px; 
+    } 
+ 
+    .rubik-controls { 
+        display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; 
+        margin: 18px auto; max-width: 900px; 
+    } 
+    .rubik-move { 
+        min-width: 72px; min-height: 58px; padding: 14px 18px; border: none; border-radius: 14px; 
+        background: #34495e; color: white; font-size: 22px; font-weight: 900; 
+        cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,.18); 
+        transition: transform .12s, background .12s, box-shadow .12s; 
+    } 
+    .rubik-move:hover { 
+        transform: translateY(-3px) scale(1.06); 
+        background: #2c3e50; 
+        box-shadow: 0 0 0 5px rgba(255, 152, 0, .55), 0 8px 18px rgba(0,0,0,.25); 
+    } 
+    .rubik-move:active { transform: scale(.95); } 
+    .rubik-move.tv-focused { 
+        outline: 6px solid #ff9800; 
+        outline-offset: 4px; 
+        background: #2c3e50; 
+        transform: scale(1.06); 
+    } 
+    .rubik-move.solving { 
+        background: linear-gradient(135deg, #ff2d2d, #b30000) !important; 
+        color: white; transform: scale(1.12); 
+        box-shadow: 0 0 0 4px rgba(255, 80, 80, .35), 0 0 25px rgba(255, 0, 0, .8); 
+        animation: solvingMovePulse .45s ease-in-out infinite alternate; 
+    } 
+    .rubik-move.completed-step { background: linear-gradient(135deg, #27ae60, #1e8449); } 
+    @@keyframes solvingMovePulse { 
+        from { transform: scale(1.08); } 
+        to { transform: scale(1.16); } 
+    } 
+    .rubik-move:disabled { cursor: not-allowed; opacity: .75; } 
+ 
+    .manual-solve-guide { 
+        margin: 12px auto; padding: 12px 16px; border-radius: 14px; max-width: 700px; 
+        background: linear-gradient(135deg, #fff8dc, #fff3b0); border: 2px solid #f1c40f; 
+        font-size: clamp(16px, 1.8vw, 20px); font-weight: 900; line-height: 1.8; color: #333; min-height: 45px; 
+    } 
+    .manual-solve-guide:empty { display: none; } 
+    .solve-step { 
+        display: inline-flex; align-items: center; justify-content: center; 
+        min-width: 42px; height: 38px; margin: 3px; padding: 0 10px; border-radius: 10px; 
+        background: #ffffff; border: 2px solid #3498db; color: #2c3e50; font-weight: 900; 
+    } 
+    .solve-step.next { 
+        background: #e74c3c; border-color: #c0392b; color: white; 
+        transform: scale(1.08); box-shadow: 0 0 10px rgba(231, 76, 60, 0.5); 
+    } 
+    .solve-step.done { background: #2ecc71; border-color: #27ae60; color: white; opacity: 0.65; } 
+    .solve-arrow { font-size: 20px; color: #7f8c8d; font-weight: 900; } 
+    .auto-solve-info { 
+        min-height: 30px; margin: 8px 0; font-size: clamp(16px, 1.8vw, 22px); 
+        font-weight: 900; color: #e74c3c; 
+    } 
+    .rubik-actions { 
+        display: flex; justify-content: center; flex-wrap: wrap; gap: 16px; margin-top: 20px; 
+    } 
+    .rubik-action { 
+        border: none; border-radius: 16px; padding: 16px 28px; 
+        font-size: clamp(18px, 2vw, 24px); font-weight: 900; cursor: pointer; color: white; 
+        box-shadow: 0 5px 14px rgba(0,0,0,.15); 
+        transition: transform .12s, box-shadow .12s; 
+    } 
+    .rubik-action:hover { 
+        transform: translateY(-3px) scale(1.04); 
+        box-shadow: 0 0 0 5px rgba(255, 152, 0, .5), 0 10px 22px rgba(0,0,0,.22); 
+    } 
+    .rubik-action:active { transform: scale(.96); } 
+    .rubik-action.tv-focused { 
+        outline: 6px solid #ff9800; 
+        outline-offset: 4px; 
+    } 
+    .scramble-btn { background: linear-gradient(135deg,#f39c12,#e67e22); } 
+    .rubik-reset-btn { background: linear-gradient(135deg,#16a085,#138d75); } 
+    .auto-solve-btn { background: linear-gradient(135deg,#e74c3c,#c0392b); } 
+    .rubik-info { 
+        margin: 16px auto 0; 
+        max-width: 720px; 
+        padding: 14px 18px; 
+        border-radius: 16px; 
+        background: #f0f7ff; 
+        border: 2px solid #b9dff5; 
+        color: #17324d; 
+        font-size: clamp(14px, 1.6vw, 17px); 
+        text-align: left; 
+        line-height: 1.55; 
+    } 
+    .rubik-info strong { color: #1261a0; } 
+    .rubik-info .legend-title { 
+        font-size: clamp(16px, 1.8vw, 20px); 
+        font-weight: 900; 
+        margin-bottom: 8px; 
+        text-align: center; 
+        color: #1261a0; 
+    } 
+    .rubik-info table { 
+        width: 100%; 
+        border-collapse: collapse; 
+        margin-top: 6px; 
+    } 
+    .rubik-info td { 
+        padding: 5px 8px; 
+        vertical-align: top; 
+        border-bottom: 1px solid #d6e8f5; 
+    } 
+    .rubik-info td:first-child { 
+        font-weight: 900; 
+        white-space: nowrap; 
+        color: #c0392b; 
+        width: 70px; 
+    } 
+ 
+    .game-card, .answer-button, .big-button, .star-item, .race-answer, .rubik-move, .rubik-action { 
+        touch-action: manipulation; user-select: none; 
+    } 
+    .game-card:hover, .answer-button:hover, .big-button:hover, .race-answer:hover, 
+    .rubik-move:hover, .rubik-action:hover { cursor: pointer; } 
+ 
+    /* Màn hình lớn / TV: luôn 3 cột, không để media nhỏ ghi đè */
+    @@media (min-width: 900px) {
+        .game-menu {
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            gap: 24px;
+            width: min(1700px, 100%);
+        }
+        .game-card { min-height: 240px; }
+    }
+    @@media (min-width: 1200px) { 
+        #homeScreen { padding: 35px 45px 60px; } 
+        .welcome { margin-bottom: 35px; } 
+        .game-menu { 
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important; 
+            gap: 30px; 
+            width: min(1750px, 100%); 
+        } 
+        .game-card { min-height: 285px; padding: 30px; } 
+        .game-icon { width: 135px; height: 135px; margin-bottom: 20px; } 
+        .icon-plus, .icon-minus { font-size: 105px; } 
+        .icon-number { font-size: 55px; } 
+        .icon-letters { font-size: 48px; } 
+        .icon-puzzle { width: 100px; height: 100px; } 
+        .icon-firstletter { width: 105px; height: 105px; font-size: 65px; } 
+        .icon-color { width: 105px; height: 105px; } 
+        .icon-clock { width: 105px; height: 105px; } 
+        .icon-memory { width: 105px; height: 105px; font-size: 70px; } 
+        .icon-matrix { width: 105px; height: 105px; } 
+        .icon-matrix span { font-size: 25px; } 
+        .icon-shape { border-left-width: 52px; border-right-width: 52px; border-bottom-width: 98px; } 
+        .icon-rubik { width: 105px; height: 105px; font-size: 48px; } 
+        .game-card-title { font-size: 38px; } 
+        .game-card-desc { font-size: 25px; } 
+        .cube3d-scene { width: 360px; height: 360px; --cube-size: 220px; }
+    } 
+    @@media (min-width: 1000px) and (min-height: 600px) { 
+        .game-menu { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } 
+        .game-card { min-height: 250px; } 
+        .game-card-title { font-size: 34px; } 
+        .game-card-desc { font-size: 22px; } 
+        .game-icon { width: 115px; height: 115px; } 
+        .icon-number { font-size: 50px; } 
+        .icon-plus, .icon-minus { font-size: 85px; } 
+        .icon-letters { font-size: 43px; } 
+    } 
+    @@media (min-width: 701px) and (max-width: 899px) { 
+        .game-menu { grid-template-columns: repeat(2, minmax(0, 1fr)); } 
+        .game-card { min-height: 220px; } 
+    } 
+    /* =====================================================
+       TV / MÀN HÌNH NGANG: 3 TRÒ CHƠI TRÊN 1 HÀNG
+       ===================================================== */
+    @@media (min-width: 701px) {
+        .game-menu {
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            gap: 20px;
+        }
+
+        .game-card {
+            min-height: 235px;
+        }
+    }
+
+    /* Một số TV Android báo viewport hẹp hơn kích thước màn hình thật.
+       Khi màn hình đủ cao, vẫn giữ bố cục 3 cột. */
+    @@media (min-width: 701px) and (min-height: 600px) {
+        .game-menu {
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        }
+    }
+
+    @@media (max-width: 700px) { 
+        #homeScreen { padding: 25px 12px 35px; } 
+        .welcome { margin-bottom: 25px; } 
+        .game-menu { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } 
+        .game-card { min-height: 175px; padding: 15px; border-radius: 22px; } 
+        .game-icon { width: 75px; height: 75px; margin-bottom: 12px; } 
+        .icon-plus, .icon-minus { font-size: 58px; } 
+        .icon-number { font-size: 30px; } 
+        .icon-letters { font-size: 26px; } 
+        .icon-puzzle { width: 58px; height: 58px; } 
+        .icon-beforeafter { font-size: 18px; } 
+        .icon-firstletter { width: 65px; height: 65px; font-size: 40px; } 
+        .icon-color { width: 68px; height: 68px; } 
+        .icon-clock { width: 68px; height: 68px; } 
+        .icon-memory { width: 68px; height: 68px; font-size: 44px; } 
+        .icon-matrix { width: 58px; height: 58px; gap: 3px; } 
+        .icon-matrix span { font-size: 13px; border-radius: 4px; } 
+        .icon-shape { border-left-width: 34px; border-right-width: 34px; border-bottom-width: 62px; } 
+        .icon-rubik { width: 68px; height: 68px; font-size: 32px; } 
+        .game-card-title { font-size: 23px; } 
+        .game-card-desc { font-size: 15px; } 
+        .game-box { padding: 18px; border-radius: 25px; } 
+        .answers { grid-template-columns: 1fr; gap: 15px; } 
+        .answer-button { min-height: 90px; } 
+        .matrix-question { width: min(430px, 92vw); gap: 7px; } 
+        .matrix-cell { border-width: 3px; border-radius: 13px; } 
+        .matrix-cell.missing { border-width: 4px; } 
+        .star-arena { height: 330px; } 
+        .star-item { width: 58px; height: 58px; font-size: 46px; } 
+        .catcher { width: 105px; font-size: 40px; } 
+        .race-track { height: 260px; } 
+        .race-car { width: 42px; height: 58px; margin-left: -21px; } 
+        .race-car-shape { width: 28px; height: 46px; margin-left: -14px; } 
+        .race-car.p1 { left: 36%; } 
+        .race-car.p2 { left: 64%; } 
+        .race-players { grid-template-columns: 1fr; gap: 12px; } 
+        .race-answer { min-height: 62px; } 
+        .cube3d-scene { width: 290px; height: 290px; --cube-size: 165px; } 
+        .sticker { border-radius: 5px; min-width: 8px; min-height: 8px; } 
+        .rubik-move { min-width: 48px; padding: 10px; font-size: 15px; } 
+    } 
+    @@media (max-width: 450px) { 
+        .game-menu { grid-template-columns: 1fr; } 
+        .game-card { min-height: 145px; } 
+        .matrix-question { gap: 6px; } 
+    } 
+    @@media (min-width: 1100px) { 
+        .game-menu { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 30px; } 
+        .game-card { min-height: 270px; } 
+        .game-card-title { font-size: 36px; } 
+        .game-card-desc { font-size: 23px; } 
+        .game-icon { width: 125px; height: 125px; } 
+        .icon-plus, .icon-minus { font-size: 95px; } 
+        .icon-number { font-size: 54px; } 
+        .icon-letters { font-size: 46px; } 
+        .icon-beforeafter { font-size: 30px; } 
+        .icon-firstletter { width: 100px; height: 100px; font-size: 62px; } 
+        .icon-color { width: 100px; height: 100px; } 
+        .icon-clock { width: 100px; height: 100px; } 
+        .icon-memory { width: 100px; height: 100px; font-size: 65px; } 
+        .icon-matrix { width: 100px; height: 100px; } 
+        .icon-matrix span { font-size: 24px; } 
+        .icon-rubik { width: 100px; height: 100px; font-size: 46px; } 
+ 
+        /* TV / màn hình lớn – Rubik dễ bấm bằng chuột */ 
+        .cube3d-scene { width: 380px; height: 380px; --cube-size: 230px; } 
+        .rubik-move { 
+            min-width: 80px; min-height: 64px; 
+            padding: 16px 20px; font-size: 24px; border-radius: 16px; 
+        } 
+        .rubik-controls { gap: 14px; max-width: 980px; } 
+        .rubik-action { padding: 18px 32px; font-size: 24px; } 
+        .manual-solve-guide { font-size: 22px; max-width: 900px; } 
+        .solve-step { min-width: 48px; height: 44px; font-size: 20px; } 
+    } 
+    @@media (min-width: 1500px) { 
+        #homeScreen { padding: 40px 55px 70px; } 
+        .welcome h1 { font-size: 78px; } 
+        .welcome p { font-size: 34px; } 
+        .game-menu { 
+            width: min(1800px, 100%); 
+            gap: 35px; 
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important; 
+        } 
+        .game-card { min-height: 310px; padding: 35px; border-radius: 35px; } 
+        .game-icon { width: 145px; height: 145px; margin-bottom: 22px; } 
+        .game-card-title { font-size: 42px; } 
+        .game-card-desc { font-size: 27px; } 
+        .icon-plus, .icon-minus { font-size: 110px; } 
+        .icon-number { font-size: 60px; } 
+        .icon-letters { font-size: 52px; } 
+        .icon-puzzle { width: 110px; height: 110px; } 
+        .icon-firstletter { width: 115px; height: 115px; font-size: 72px; } 
+        .icon-color { width: 115px; height: 115px; } 
+        .icon-clock { width: 115px; height: 115px; } 
+        .icon-memory { width: 115px; height: 115px; font-size: 76px; } 
+        .icon-matrix { width: 115px; height: 115px; gap: 6px; } 
+        .icon-matrix span { font-size: 28px; } 
+        .icon-rubik { width: 115px; height: 115px; font-size: 52px; } 
+ 
+        /* TV rất lớn */ 
+        .cube3d-scene { width: 420px; height: 420px; --cube-size: 250px; } 
+        .rubik-move { 
+            min-width: 90px; min-height: 70px; 
+            padding: 18px 22px; font-size: 28px; 
+        } 
+        .rubik-controls { gap: 16px; max-width: 1100px; } 
+        .rubik-action { padding: 20px 36px; font-size: 26px; } 
+        .manual-solve-guide { font-size: 24px; max-width: 1000px; } 
+        .solve-step { min-width: 54px; height: 48px; font-size: 22px; } 
+        .rubik-info { max-width: 900px; font-size: 18px; } 
+    } 
+    </style> 
+</head> 
+<body> 
+    <div id="tvTest">Đang kiểm tra JavaScript...</div> 
+    <div id="fireworksLayer"></div> 
+ 
+    <section id="homeScreen"> 
+        <div class="welcome"> 
+            <h1>VUI HỌC LỚP 1</h1> 
+            <p>Hãy chọn một trò chơi để bắt đầu!</p> 
+        </div> 
+        <div class="game-menu"> 
+            <button type="button" class="game-card" data-game="count"> 
+                <div class="game-icon icon-number">123</div> 
+                <div class="game-card-title">Đếm số</div> 
+                <div class="game-card-desc">Đếm và chọn đáp án</div> 
+            </button> 
+            <button type="button" class="game-card" data-game="math"> 
+                <div class="game-icon icon-plus">+</div> 
+                <div class="game-card-title">Toán cộng</div> 
+                <div class="game-card-desc">Cộng các số</div> 
+            </button> 
+            <button type="button" class="game-card" data-game="letters"> 
+                <div class="game-icon icon-letters">ABC</div> 
+                <div class="game-card-title">Chữ cái</div> 
+                <div class="game-card-desc">Nhận biết chữ</div> 
+            </button> 
+            <button type="button" class="game-card" data-game="pattern"> 
+                <div class="game-icon icon-puzzle"><span></span><span></span><span></span><span></span></div> 
+                <div class="game-card-title">Tư duy</div> 
+                <div class="game-card-desc">Tìm quy luật</div> 
+            </button> 
+            <button type="button" class="game-card" data-game="minus"> 
+                <div class="game-icon icon-minus">−</div> 
+                <div class="game-card-title">Toán trừ</div> 
+                <div class="game-card-desc">Phép trừ đơn giản</div> 
+            </button> 
+            <button type="button" class="game-card" data-game="compare"> 
+                <div class="game-icon icon-compare">&lt; &gt;</div> 
+                <div class="game-card-title">So sánh số</div> 
+                <div class="game-card-desc">Lớn hơn hay nhỏ hơn?</div> 
+            </button> 
+            <button type="button" class="game-card" data-game="beforeafter"> 
+                <div class="game-icon icon-beforeafter">1 - 2 - 3</div> 
+                <div class="game-card-title">Số trước - sau</div> 
+                <div class="game-card-desc">Tìm số liền trước, liền sau</div> 
+            </button> 
+            <button type="button" class="game-card" data-game="firstletter"> 
+                <div class="game-icon icon-firstletter">A</div> 
+                <div class="game-card-title">Chữ cái đầu</div> 
+                <div class="game-card-desc">Tìm chữ cái đầu</div> 
+            </button> 
+            <button type="button" class="game-card" data-game="shape"> 
+                <div class="game-icon icon-shape"></div> 
+                <div class="game-card-title">Hình học</div> 
+                <div class="game-card-desc">Nhận biết hình</div> 
+            </button> 
+            <button type="button" class="game-card" data-game="color"> 
+                <div class="game-icon icon-color"></div> 
+                <div class="game-card-title">Màu sắc</div> 
+                <div class="game-card-desc">Nhận biết màu</div> 
+            </button> 
+            <button type="button" class="game-card" data-game="clock"> 
+                <div class="game-icon icon-clock"></div> 
+                <div class="game-card-title">Đồng hồ</div> 
+                <div class="game-card-desc">Xem giờ</div> 
+            </button> 
+            <button type="button" class="game-card" data-game="memory"> 
+                <div class="game-icon icon-memory">★</div> 
+                <div class="game-card-title">Trí nhớ</div> 
+                <div class="game-card-desc">Ghi nhớ nhanh</div> 
+            </button> 
+            <button type="button" class="game-card" data-game="stars"> 
+                <div class="game-icon icon-memory">⭐</div> 
+                <div class="game-card-title">Bắt sao</div> 
+                <div class="game-card-desc">Dùng chuột bắt ngôi sao</div> 
+            </button> 
+            <button type="button" class="game-card" data-game="race"> 
+                <div class="game-icon icon-number">🏎️</div> 
+                <div class="game-card-title">Đua xe toán</div> 
+                <div class="game-card-desc">Trả lời đúng để xe chạy</div> 
+            </button> 
+            <button type="button" class="game-card" data-game="matrix"> 
+                <div class="game-icon icon-matrix"> 
+                    <span>1</span><span>2</span><span>3</span> 
+                    <span>2</span><span>3</span><span>4</span> 
+                    <span>3</span><span>4</span><span>?</span> 
+                </div> 
+                <div class="game-card-title">Ma trận</div> 
+                <div class="game-card-desc">Tìm ô còn thiếu</div> 
+            </button> 
+            <button type="button" class="game-card" data-game="rubik"> 
+                <div class="game-icon icon-rubik">🧊</div> 
+                <div class="game-card-title">Rubik 2×2</div> 
+                <div class="game-card-desc">Xoay và giải Rubik</div> 
+            </button> 
+        </div> 
+    </section> 
+ 
+    <section id="gameScreen"> 
+        <div class="game-box"> 
+            <div class="game-header"> 
+                <div id="gameTitle" class="game-title">Trò chơi</div> 
+                <div class="score-box" id="scoreBox">Điểm: <span id="score">0</span></div> 
+            </div> 
+            <div class="progress-area" id="progressArea"> 
+                <div class="progress-text"> 
+                    Câu <span id="currentQuestion">0</span> / <span id="totalQuestion">10</span> 
+                </div> 
+                <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div> 
+            </div> 
+            <div class="question-area"> 
+                <div id="question">Câu hỏi</div> 
+                <div id="questionSub"></div> 
+            </div> 
+            <div id="answers" class="answers"></div> 
+            <div id="feedback" class="feedback"></div> 
+            <div class="button-row"> 
+                <button type="button" id="btnHome" class="big-button">Về trang chủ</button> 
+                <button type="button" id="btnRestart" class="big-button">Chơi lại</button> 
+            </div> 
+            <div id="resultBox"> 
+                <div id="resultTitle">Hoàn thành!</div> 
+                <div id="resultScore">0 điểm</div> 
+                <div class="button-row"> 
+                    <button type="button" id="btnResultRestart" class="big-button">Chơi lại</button> 
+                    <button type="button" id="btnResultHome" class="big-button">Trang chủ</button> 
+                </div> 
+            </div> 
+        </div> 
+    </section> 
+ 
+<script> 
+/* ===================================================== 
+   BIẾN CHUNG 
+   ===================================================== */ 
+var gameType = ""; 
+var questionIndex = 0; 
+var totalQuestions = 10; 
+var score = 0; 
+var roundScore = 0; 
+var correctStreak = 0; 
+var memoryCorrect = 0; 
+var memoryTimer = null; 
+var currentCorrectAnswer = null; 
+var answerLocked = false; 
+ 
+var homeScreen = document.getElementById("homeScreen"); 
+var gameScreen = document.getElementById("gameScreen"); 
+var gameTitle = document.getElementById("gameTitle"); 
+var scoreElement = document.getElementById("score"); 
+var currentQuestionElement = document.getElementById("currentQuestion"); 
+var totalQuestionElement = document.getElementById("totalQuestion"); 
+var progressFill = document.getElementById("progressFill"); 
+var questionElement = document.getElementById("question"); 
+var questionSubElement = document.getElementById("questionSub"); 
+var answersElement = document.getElementById("answers"); 
+var feedbackElement = document.getElementById("feedback"); 
+var resultBox = document.getElementById("resultBox"); 
+var resultScore = document.getElementById("resultScore"); 
+var progressArea = document.getElementById("progressArea"); 
+var scoreBox = document.getElementById("scoreBox"); 
+ 
+var gameNames = { 
+    count: "123  Đếm số", 
+    math: "+  Toán cộng", 
+    letters: "ABC  Chữ cái", 
+    pattern: "Tư duy", 
+    minus: "−  Toán trừ", 
+    compare: "< >  So sánh số", 
+    beforeafter: "1 - 2 - 3  Số trước - sau", 
+    firstletter: "A  Chữ cái đầu", 
+    shape: "Hình học", 
+    color: "Màu sắc", 
+    clock: "Đồng hồ", 
+    memory: "Trí nhớ", 
+    matrix: "▦  Ma trận", 
+    stars: "⭐  Bắt sao", 
+    race: "🏎️  Đua xe toán", 
+    rubik: "🧊  Rubik 2×2" 
+}; 
+ 
+function randomInt(min, max) { 
+    return Math.floor(Math.random() * (max - min + 1)) + min; 
+} 
+function shuffle(array) { 
+    var i, j, temp; 
+    for (i = array.length - 1; i > 0; i--) { 
+        j = Math.floor(Math.random() * (i + 1)); 
+        temp = array[i]; array[i] = array[j]; array[j] = temp; 
+    } 
+    return array; 
+} 
+function containsValue(array, value) { 
+    for (var i = 0; i < array.length; i++) { 
+        if (String(array[i]) === String(value)) return true; 
+    } 
+    return false; 
+} 
+function uniqueNumbers(array) { 
+    var result = []; 
+    for (var i = 0; i < array.length; i++) { 
+        if (!containsValue(result, array[i])) result.push(array[i]); 
+    } 
+    return result; 
+} 
+function uniqueStrings(array) { 
+    var result = []; 
+    for (var i = 0; i < array.length; i++) { 
+        if (!containsValue(result, array[i])) result.push(array[i]); 
+    } 
+    return result; 
+} 
+ 
+/* ===================================================== 
+   START / NEXT / FINISH 
+   ===================================================== */ 
+function startGame(type) { 
+    if (!type) return; 
+    gameType = type; 
+    questionIndex = 0; 
+    roundScore = 0; 
+    score = 0; 
+    correctStreak = 0; 
+    memoryCorrect = 0; 
+    answerLocked = false; 
+    currentCorrectAnswer = null; 
+ 
+    if (type === "race") { 
+        raceState.p1 = 0; 
+        raceState.p2 = 0; 
+    } 
+    if (memoryTimer) { 
+        clearTimeout(memoryTimer); 
+        memoryTimer = null; 
+    } 
+    if (autoSolveTimer) { 
+        clearTimeout(autoSolveTimer); 
+        autoSolveTimer = null; 
+    } 
+    isAutoSolving = false; 
+ 
+    homeScreen.style.display = "none"; 
+    gameScreen.style.display = "block"; 
+    resultBox.style.display = "none"; 
+ 
+    gameTitle.textContent = gameNames[type] || "Trò chơi"; 
+    scoreElement.textContent = "0"; 
+    totalQuestionElement.textContent = totalQuestions; 
+    feedbackElement.textContent = ""; 
+    feedbackElement.style.color = "#18324a"; 
+ 
+    if (type === "rubik") { 
+        progressArea.style.display = "none"; 
+        scoreBox.style.display = "none"; 
+        createRubikGame(); 
+    } else { 
+        progressArea.style.display = "block"; 
+        scoreBox.style.display = "block"; 
+        nextQuestion(); 
+        setTimeout(function () { focusFirstAnswer(); }, 150); 
+    } 
+} 
+ 
+function nextQuestion() { 
+    if (questionIndex >= totalQuestions) { 
+        finishGame(); 
+        return; 
+    } 
+    questionIndex++; 
+    answerLocked = false; 
+    currentCorrectAnswer = null; 
+    currentQuestionElement.textContent = questionIndex; 
+    var percent = ((questionIndex - 1) / totalQuestions) * 100; 
+    progressFill.style.width = percent + "%"; 
+    answersElement.innerHTML = ""; 
+    answersElement.className = "answers"; 
+    answersElement.style.visibility = "visible"; 
+    questionElement.textContent = ""; 
+    questionSubElement.textContent = ""; 
+    feedbackElement.textContent = ""; 
+ 
+    if (gameType === "count") createCountQuestion(); 
+    else if (gameType === "math") createMathQuestion(); 
+    else if (gameType === "letters") createLettersQuestion(); 
+    else if (gameType === "pattern") createPatternQuestion(); 
+    else if (gameType === "minus") createMinusQuestion(); 
+    else if (gameType === "compare") createCompareQuestion(); 
+    else if (gameType === "beforeafter") createBeforeAfterQuestion(); 
+    else if (gameType === "firstletter") createFirstLetterQuestion(); 
+    else if (gameType === "shape") createShapeQuestion(); 
+    else if (gameType === "color") createColorQuestion(); 
+    else if (gameType === "clock") createClockQuestion(); 
+    else if (gameType === "memory") createMemoryQuestion(); 
+    else if (gameType === "matrix") createMatrixQuestion(); 
+    else if (gameType === "stars") createStarCatchQuestion(); 
+    else if (gameType === "race") createMathRaceQuestion(); 
+} 
+ 
+function createAnswerButton(text, value) { 
+    var button = document.createElement("button"); 
+    button.type = "button"; 
+    button.className = "answer-button"; 
+    button.textContent = text; 
+    button.setAttribute("data-answer", value); 
+    button.onmouseenter = function() { 
+        removeFocus(); 
+        button.classList.add("tv-focused"); 
+    }; 
+    button.onclick = function(event) { 
+        if (event) { event.preventDefault(); event.stopPropagation(); } 
+        checkAnswer(value); 
+        return false; 
+    }; 
+    answersElement.appendChild(button); 
+    return button; 
+} 
+ 
+/* ===================================================== 
+   CÁC GAME CŨ (giữ nguyên logic) 
+   ===================================================== */ 
+function createCountQuestion() { 
+    var number = randomInt(1,20); 
+    var choices = [number]; 
+    while (choices.length < 4) { 
+        var n = number + randomInt(-4,4); 
+        if (n < 1) n = 1; if (n > 20) n = 20; 
+        if (!containsValue(choices, n)) choices.push(n); 
+    } 
+    shuffle(choices); 
+    questionElement.textContent = "Có bao nhiêu hình tròn?"; 
+    var circles = ""; 
+    for (var c = 0; c < number; c++) circles += "● "; 
+    questionSubElement.textContent = circles; 
+    currentCorrectAnswer = number; 
+    for (var j = 0; j < choices.length; j++) createAnswerButton(String(choices[j]), choices[j]); 
+} 
+ 
+function createMathQuestion() { 
+    var a = randomInt(1,10), b = randomInt(1,10), answer = a + b; 
+    var choices = uniqueNumbers([answer, answer + 1, answer - 1, answer + 2]); 
+    while (choices.length < 4) { 
+        var extra = answer + randomInt(-5,5); 
+        if (extra >= 0 && !containsValue(choices, extra)) choices.push(extra); 
+    } 
+    shuffle(choices); 
+    questionElement.textContent = a + " + " + b + " = ?"; 
+    questionSubElement.textContent = "Hãy chọn đáp án đúng."; 
+    currentCorrectAnswer = answer; 
+    for (var i = 0; i < choices.length; i++) createAnswerButton(String(choices[i]), choices[i]); 
+} 
+ 
+function createLettersQuestion() { 
+    var letters = ["A","Ă","Â","B","C","D","Đ","E","Ê","G","H","I","K","L","M","N","O","Ô","Ơ","P","Q","R","S","T","U","Ư","V","X","Y"]; 
+    var answer = letters[randomInt(0, letters.length - 1)]; 
+    var choices = [answer]; 
+    while (choices.length < 4) { 
+        var item = letters[randomInt(0, letters.length - 1)]; 
+        if (!containsValue(choices, item)) choices.push(item); 
+    } 
+    shuffle(choices); 
+    questionElement.textContent = "Hãy tìm chữ cái"; 
+    questionSubElement.textContent = "Chọn chữ: " + answer; 
+    currentCorrectAnswer = answer; 
+    for (var i = 0; i < choices.length; i++) createAnswerButton(choices[i], choices[i]); 
+} 
+ 
+function createPatternQuestion() { 
+    var start = randomInt(1,8), step = randomInt(1,4); 
+    var a = start, b = start + step, c = start + step * 2, answer = start + step * 3; 
+    questionElement.textContent = a + " → " + b + " → " + c + " → ?"; 
+    questionSubElement.textContent = "Tìm số tiếp theo."; 
+    currentCorrectAnswer = answer; 
+    var choices = uniqueNumbers([answer, answer + step, answer - step, answer + 1]); 
+    while (choices.length < 4) { 
+        var x = answer + randomInt(-5,5); 
+        if (!containsValue(choices, x)) choices.push(x); 
+    } 
+    shuffle(choices); 
+    for (var i = 0; i < choices.length; i++) createAnswerButton(String(choices[i]), choices[i]); 
+} 
+ 
+function createMinusQuestion() { 
+    var a = randomInt(5,20), b = randomInt(1,a), answer = a - b; 
+    var choices = uniqueNumbers([answer, answer + 1, answer - 1, answer + 2]); 
+    while (choices.length < 4) { 
+        var extra = randomInt(0,20); 
+        if (!containsValue(choices, extra)) choices.push(extra); 
+    } 
+    shuffle(choices); 
+    questionElement.textContent = a + " − " + b + " = ?"; 
+    questionSubElement.textContent = "Hãy chọn đáp án đúng."; 
+    currentCorrectAnswer = answer; 
+    for (var i = 0; i < choices.length; i++) createAnswerButton(String(choices[i]), choices[i]); 
+} 
+ 
+function createCompareQuestion() { 
+    var a = randomInt(1,20), b = randomInt(1,20); 
+    if (a === b) b++; 
+    var answer = a > b ? ">" : "<"; 
+    questionElement.textContent = a + "  ?  " + b; 
+    questionSubElement.textContent = "Chọn dấu đúng."; 
+    currentCorrectAnswer = answer; 
+    createAnswerButton("<  Nhỏ hơn", "<"); 
+    createAnswerButton(">  Lớn hơn", ">"); 
+} 
+ 
+function createBeforeAfterQuestion() { 
+    var number = randomInt(2,18), mode = randomInt(0,1), answer; 
+    if (mode === 0) { 
+        answer = number - 1; 
+        questionElement.textContent = "Số nào đứng trước " + number + "?"; 
+    } else { 
+        answer = number + 1; 
+        questionElement.textContent = "Số nào đứng sau " + number + "?"; 
+    } 
+    questionSubElement.textContent = "Chọn đáp án đúng."; 
+    currentCorrectAnswer = answer; 
+    var choices = uniqueNumbers([answer, answer - 1, answer + 1, answer + 2]); 
+    while (choices.length < 4) { 
+        var x = randomInt(1,20); 
+        if (!containsValue(choices, x)) choices.push(x); 
+    } 
+    shuffle(choices); 
+    for (var i = 0; i < choices.length; i++) createAnswerButton(String(choices[i]), choices[i]); 
+} 
+ 
+function createFirstLetterQuestion() { 
+    var items = [ 
+        { word: "Bóng", answer: "B" }, { word: "Cá", answer: "C" }, 
+        { word: "Mèo", answer: "M" }, { word: "Nắng", answer: "N" }, 
+        { word: "Hoa", answer: "H" }, { word: "Gà", answer: "G" }, 
+        { word: "Táo", answer: "T" }, { word: "Xe", answer: "X" } 
+    ]; 
+    var item = items[randomInt(0, items.length - 1)]; 
+    questionElement.textContent = 'Từ "' + item.word + '" bắt đầu bằng chữ nào?'; 
+    questionSubElement.textContent = "Hãy chọn chữ cái đầu tiên."; 
+    currentCorrectAnswer = item.answer; 
+    var letters = uniqueStrings([item.answer, "A", "B", "C"]); 
+    var allLetters = ["A","B","C","D","G","H","M","N","T","X"]; 
+    while (letters.length < 4) { 
+        var l = allLetters[randomInt(0, allLetters.length - 1)]; 
+        if (!containsValue(letters, l)) letters.push(l); 
+    } 
+    shuffle(letters); 
+    for (var i = 0; i < letters.length; i++) createAnswerButton(letters[i], letters[i]); 
+} 
+ 
+function createShapeQuestion() { 
+    var shapes = [ 
+        { name: "Hình tròn", symbol: "●" }, { name: "Hình vuông", symbol: "■" }, 
+        { name: "Hình tam giác", symbol: "▲" }, { name: "Hình chữ nhật", symbol: "▬" } 
+    ]; 
+    var item = shapes[randomInt(0, shapes.length - 1)]; 
+    questionElement.textContent = item.symbol; 
+    questionSubElement.textContent = "Đây là hình gì?"; 
+    currentCorrectAnswer = item.name; 
+    var choices = uniqueStrings([item.name, "Hình tròn", "Hình vuông", "Hình tam giác"]); 
+    shuffle(choices); 
+    for (var i = 0; i < choices.length; i++) createAnswerButton(choices[i], choices[i]); 
+} 
+ 
+function createColorQuestion() {
+    var colors = [
+        { name: "Đỏ", css: "color-red" },
+        { name: "Xanh dương", css: "color-blue" },
+        { name: "Xanh lá", css: "color-green" },
+        { name: "Vàng", css: "color-yellow" },
+        { name: "Cam", css: "color-orange" },
+        { name: "Tím", css: "color-purple" }
+    ];
+
+    var item = colors[randomInt(0, colors.length - 1)];
+
+    /*
+       Quan trọng:
+       Không hiển thị "chữ Vàng" bằng màu mặc định.
+       Phần đáp án là CHỮ ĐƯỢC TÔ MÀU.
+       Ví dụ: chữ "Vàng" sẽ có màu vàng.
+    */
+    questionElement.innerHTML =
+        '<span style="font-weight:900;">Hãy chọn màu:</span> ' +
+        '<span class="' + item.css + '" style="font-weight:900;">' +
+        item.name.toUpperCase() +
+        '</span>';
+
+    questionSubElement.textContent =
+        "Chọn ô có chữ được viết đúng màu.";
+
+    currentCorrectAnswer = item.name;
+
+    var choices = [item];
+    while (choices.length < 4) {
+        var candidate = colors[randomInt(0, colors.length - 1)];
+        if (!containsValue(
+            choices.map(function(x) { return x.name; }),
+            candidate.name
+        )) {
+            choices.push(candidate);
+        }
+    }
+
+    shuffle(choices);
+
+    for (var i = 0; i < choices.length; i++) {
+        var button = createAnswerButton(
+            choices[i].name,
+            choices[i].name
+        );
+
+        button.classList.add("color-answer");
+        button.classList.add(choices[i].css);
+    }
+} 
+ 
+function createClockQuestion() { 
+    var hour = randomInt(1,12); 
+    questionElement.textContent = hour + ":00"; 
+    questionSubElement.textContent = "Đồng hồ đang chỉ mấy giờ?"; 
+    currentCorrectAnswer = hour; 
+    var choices = [hour, hour + 1, hour - 1, hour + 2]; 
+    var normalized = []; 
+    for (var i = 0; i < choices.length; i++) { 
+        var value = choices[i]; 
+        if (value < 1) value += 12; 
+        if (value > 12) value -= 12; 
+        if (!containsValue(normalized, value)) normalized.push(value); 
+    } 
+    shuffle(normalized); 
+    for (var j = 0; j < normalized.length; j++) createAnswerButton(normalized[j] + " giờ", normalized[j]); 
+} 
+ 
+function createMemoryQuestion() { 
+    var numbers = []; 
+    for (var i = 0; i < 4; i++) numbers.push(randomInt(1,9)); 
+    var answer = numbers[0]; 
+    currentCorrectAnswer = answer; 
+    questionElement.textContent = numbers.join("  "); 
+    questionSubElement.textContent = "Hãy nhớ dãy số. Chọn số đầu tiên."; 
+    var choices = [answer]; 
+    while (choices.length < 4) { 
+        var n = randomInt(1,9); 
+        if (!containsValue(choices, n)) choices.push(n); 
+    } 
+    shuffle(choices); 
+    answersElement.style.visibility = "hidden"; 
+    for (var j = 0; j < choices.length; j++) createAnswerButton(String(choices[j]), choices[j]); 
+    if (memoryTimer) clearTimeout(memoryTimer); 
+    memoryTimer = setTimeout(function() { 
+        answersElement.style.visibility = "visible"; 
+        focusFirstAnswer(); 
+    }, 1300); 
+} 
+ 
+function createMatrixQuestion() { 
+    var pattern = randomInt(1,4); 
+    var matrix = [], answer = 0, missingIndex = randomInt(0,8); 
+    var base = randomInt(1,6), rowStep = randomInt(1,4), colStep = randomInt(1,4); 
+    for (var r = 0; r < 3; r++) { 
+        matrix[r] = []; 
+        for (var c = 0; c < 3; c++) { 
+            if (pattern === 1) matrix[r][c] = base + r + c; 
+            else if (pattern === 2) matrix[r][c] = base + r * rowStep + c; 
+            else if (pattern === 3) matrix[r][c] = base + r + c * colStep; 
+            else matrix[r][c] = base + r * rowStep + c * colStep; 
+        } 
+    } 
+    var missingRow = Math.floor(missingIndex / 3), missingCol = missingIndex % 3; 
+    answer = matrix[missingRow][missingCol]; 
+    currentCorrectAnswer = answer; 
+    questionElement.textContent = "Tìm số còn thiếu trong ma trận."; 
+    questionSubElement.textContent = "Hãy quan sát quy luật của các hàng và cột."; 
+    var matrixElement = document.createElement("div"); 
+    matrixElement.className = "matrix-question"; 
+    for (var index = 0; index < 9; index++) { 
+        var cell = document.createElement("div"); 
+        cell.className = "matrix-cell"; 
+        var row = Math.floor(index / 3), col = index % 3; 
+        if (index === missingIndex) { 
+            cell.className = "matrix-cell missing"; 
+            cell.textContent = "?"; 
+        } else { 
+            cell.textContent = matrix[row][col]; 
+        } 
+        matrixElement.appendChild(cell); 
+    } 
+    questionElement.innerHTML = ""; 
+    questionElement.appendChild(matrixElement); 
+    var choices = uniqueNumbers([answer, answer + 1, answer - 1, answer + 2]); 
+    while (choices.length < 4) { 
+        var extra = answer + randomInt(-5,5); 
+        if (extra > 0 && !containsValue(choices, extra)) choices.push(extra); 
+    } 
+    shuffle(choices); 
+    for (var i = 0; i < choices.length; i++) createAnswerButton(String(choices[i]), choices[i]); 
+} 
+ 
+/* STAR CATCH */ 
+function createStarCatchQuestion() { 
+    answersElement.className = "star-arena"; 
+    answersElement.style.visibility = "visible"; 
+    answersElement.innerHTML = ""; 
+    questionElement.textContent = "⭐ HỨNG SAO RƠI!"; 
+    questionSubElement.textContent = "Dùng chuột di chuyển chiếc giỏ để hứng thật nhiều sao!"; 
+    currentCorrectAnswer = "starCaught"; 
+    var catcher = document.createElement("div"); 
+    catcher.className = "catcher"; 
+    catcher.textContent = "🧺"; 
+    answersElement.appendChild(catcher); 
+    var arena = answersElement; 
+    var stars = [], starCount = 5, caught = false, missed = 0, startTime = performance.now(); 
+    for (var i = 0; i < starCount; i++) { 
+        var star = document.createElement("div"); 
+        star.className = "star-item"; 
+        star.textContent = "⭐"; 
+        star.style.left = randomInt(5, 92) + "%"; 
+        star.style.top = (-70 - randomInt(0, 180)) + "px"; 
+        star.dataset.starId = i; 
+        arena.appendChild(star); 
+        stars.push({ element: star, speedFactor: 0.72 + Math.random() * 0.42, startDelay: Math.random() * 900, done: false }); 
+    } 
+    function moveCatcher(event) { 
+        var rect = arena.getBoundingClientRect(); 
+        var x = event.clientX - rect.left; 
+        var half = catcher.offsetWidth / 2; 
+        x = Math.max(half, Math.min(rect.width - half, x)); 
+        catcher.style.left = x + "px"; 
+        catcher.style.transform = "translateX(-50%)"; 
+    } 
+    arena.onmousemove = moveCatcher; 
+    arena.onmousedown = function (event) { moveCatcher(event); }; 
+    function finishStar(starData) { 
+        if (starData.done) return; 
+        starData.done = true; 
+        missed++; 
+        starData.element.style.display = "none"; 
+        if (missed >= starCount && !caught && !answerLocked) { 
+            answerLocked = true; 
+            feedbackElement.textContent = "🌟 Tiếc quá! Các ngôi sao đã rơi mất."; 
+            feedbackElement.style.color = "#d35400"; 
+            setTimeout(function () { nextQuestion(); }, 700); 
+        } 
+    } 
+    function fall(now) { 
+        if (caught || answerLocked) return; 
+        var elapsed = now - startTime; 
+        var speedMultiplier = Math.min(2.65, 0.72 + elapsed / 7000); 
+        for (var i = 0; i < stars.length; i++) { 
+            var data = stars[i]; 
+            if (data.done) continue; 
+            var activeTime = elapsed - data.startDelay; 
+            if (activeTime < 0) continue; 
+            var fallDuration = 5700 / (speedMultiplier * data.speedFactor); 
+            var t = Math.min(1, activeTime / fallDuration); 
+            var top = -80 + t * (arena.clientHeight - 105); 
+            data.element.style.top = top + "px"; 
+            var sr = data.element.getBoundingClientRect(); 
+            var cr = catcher.getBoundingClientRect(); 
+            var hit = sr.bottom >= cr.top && sr.top <= cr.bottom && sr.left < cr.right && sr.right > cr.left; 
+            if (hit) { 
+                caught = true; 
+                data.done = true; 
+                data.element.style.display = "none"; 
+                checkAnswer("starCaught"); 
+                return; 
+            } 
+            if (t >= 1) finishStar(data); 
+        } 
+        if (!caught && !answerLocked) requestAnimationFrame(fall); 
+    } 
+    requestAnimationFrame(fall); 
+} 
+ 
+/* RACE */ 
+var raceState = { p1: 0, p2: 0, answered1: false, answered2: false, q1: 0, q2: 0 }; 
+function createMathRaceQuestion() { 
+    answersElement.className = ""; 
+    answersElement.style.visibility = "visible"; 
+    answersElement.innerHTML = ""; 
+    raceState.answered1 = false; 
+    raceState.answered2 = false; 
+    raceState.q1 = randomInt(1, 9); 
+    raceState.q2 = randomInt(1, 9); 
+    questionElement.innerHTML = 
+        '<div class="race-track">' + 
+            '<div class="race-sky-cloud" style="width:70px;height:28px;top:12%;left:10%;"></div>' + 
+            '<div class="race-sky-cloud" style="width:50px;height:22px;top:8%;left:55%;"></div>' + 
+            '<div class="race-sky-cloud" style="width:60px;height:24px;top:18%;left:75%;"></div>' + 
+            '<div class="race-road-3d"></div>' + 
+            '<div class="race-road-edge-l"></div>' + 
+            '<div class="race-road-edge-r"></div>' + 
+            '<div class="race-finish-3d"></div>' + 
+            '<div class="race-cars-layer">' + 
+                '<div id="racePlayer1" class="race-car p1">' + 
+                    '<div class="race-car-body">' + 
+                        '<div class="race-car-shape">' + 
+                            '<span class="race-car-wheel fl"></span><span class="race-car-wheel fr"></span>' + 
+                            '<span class="race-car-wheel bl"></span><span class="race-car-wheel br"></span>' + 
+                        '</div>' + 
+                        '<span class="race-car-smoke"></span>' + 
+                    '</div>' + 
+                '</div>' + 
+                '<div id="racePlayer2" class="race-car p2">' + 
+                    '<div class="race-car-body">' + 
+                        '<div class="race-car-shape">' + 
+                            '<span class="race-car-wheel fl"></span><span class="race-car-wheel fr"></span>' + 
+                            '<span class="race-car-wheel bl"></span><span class="race-car-wheel br"></span>' + 
+                        '</div>' + 
+                        '<span class="race-car-smoke"></span>' + 
+                    '</div>' + 
+                '</div>' + 
+            '</div>' + 
+        '</div>' + 
+        '<div class="race-status">🏁 NHẬT MINH VS BA / MẸ / CHỊ / BẠN — Đua xe 3D</div>'; 
+    questionSubElement.textContent = "Hai người cùng chọn đáp án. Trả lời đúng → xe tăng tốc trên đường 3D!"; 
+    var players = document.createElement("div"); 
+    players.className = "race-players"; 
+    players.appendChild(createRacePlayerPanel(1, raceState.q1)); 
+    players.appendChild(createRacePlayerPanel(2, raceState.q2)); 
+    answersElement.appendChild(players); 
+    updateRaceCars(); 
+} 
+function createRacePlayerPanel(player, a) { 
+    var panel = document.createElement("div"); 
+    panel.className = "race-player-panel " + (player === 1 ? "p1" : "p2"); 
+    var b = randomInt(1, 9), answer = a + b; 
+    var choices = uniqueNumbers([answer, answer + 1, Math.max(0, answer - 1), answer + 2]); 
+    while (choices.length < 4) { 
+        var extra = answer + randomInt(-4, 5); 
+        if (extra >= 0 && !containsValue(choices, extra)) choices.push(extra); 
+    } 
+    shuffle(choices); 
+    var title = document.createElement("div"); 
+    title.className = "race-player-title"; 
+    title.textContent = player === 1 ? "🟠 NHẬT MINH" : "🔵 BA / MẸ / CHỊ / BẠN"; 
+    var q = document.createElement("div"); 
+    q.className = "race-player-question"; 
+    q.textContent = a + " + " + b + " = ?"; 
+    var answerBox = document.createElement("div"); 
+    answerBox.className = "race-player-answers"; 
+    for (var i = 0; i < choices.length; i++) { 
+        (function (value, correct, p, box) { 
+            var btn = document.createElement("button"); 
+            btn.type = "button"; 
+            btn.className = "race-answer"; 
+            btn.textContent = value; 
+            btn.onclick = function (event) { 
+                event.preventDefault(); 
+                event.stopPropagation(); 
+                answerRacePlayer(p, value, correct, box); 
+                return false; 
+            }; 
+            box.appendChild(btn); 
+        })(choices[i], answer, player, answerBox); 
+    } 
+    var scoreBoxEl = document.createElement("div"); 
+    scoreBoxEl.className = "race-score"; 
+    scoreBoxEl.id = "raceScore" + player; 
+    scoreBoxEl.textContent = "Điểm: " + (player === 1 ? raceState.p1 : raceState.p2); 
+    panel.appendChild(title); 
+    panel.appendChild(q); 
+    panel.appendChild(answerBox); 
+    panel.appendChild(scoreBoxEl); 
+    return panel; 
+} 
+function answerRacePlayer(player, value, correct, box) { 
+    if ((player === 1 && raceState.answered1) || (player === 2 && raceState.answered2)) return; 
+    var ok = Number(value) === Number(correct); 
+    var buttons = box.getElementsByTagName("button"); 
+    for (var i = 0; i < buttons.length; i++) buttons[i].disabled = true; 
+    if (player === 1) raceState.answered1 = true; else raceState.answered2 = true; 
+    if (ok) { 
+        if (player === 1) raceState.p1++; else raceState.p2++; 
+        score++; 
+        scoreElement.textContent = score; 
+        feedbackElement.textContent = player === 1 ? "🟠 NHẬT MINH đúng! 🚀" : "🔵 BA / MẸ / CHỊ / BẠN đúng! 🚀"; 
+        feedbackElement.style.color = "#159447"; 
+        createFireworks(); 
+        var car = document.getElementById(player === 1 ? "racePlayer1" : "racePlayer2"); 
+        if (car) { 
+            car.classList.remove("boost"); 
+            void car.offsetWidth; 
+            car.classList.add("boost"); 
+            setTimeout(function() { car.classList.remove("boost"); }, 500); 
+        } 
+        var panel = box.parentElement; 
+        if (panel) { 
+            panel.classList.add("correct-flash"); 
+            setTimeout(function() { panel.classList.remove("correct-flash"); }, 450); 
+        } 
+        updateRaceCars(); 
+    } else { 
+        feedbackElement.textContent = player === 1 ? "🟠 NHẬT MINH chưa đúng." : "🔵 BA / MẸ / CHỊ / BẠN chưa đúng."; 
+        feedbackElement.style.color = "#d35400"; 
+    } 
+    if (raceState.answered1 && raceState.answered2) { 
+        setTimeout(function () { 
+            if (questionIndex < totalQuestions) nextQuestion(); 
+        }, 900); 
+    } 
+} 
+function updateRaceCars() { 
+    var p1 = document.getElementById("racePlayer1"); 
+    var p2 = document.getElementById("racePlayer2"); 
+    /* Xe chạy từ dưới (2%) lên gần vạch đích (~58%) */
+    var maxBottom = 58; 
+    var step = 5.5; 
+    if (p1) { 
+        var b1 = Math.min(maxBottom, 2 + raceState.p1 * step); 
+        p1.style.bottom = b1 + "%"; 
+        /* Càng lên cao càng nhỏ (cảm giác xa dần) */
+        var s1 = Math.max(0.45, 1 - raceState.p1 * 0.055); 
+        p1.style.transform = "scale(" + s1 + ")"; 
+        p1.style.zIndex = String(20 - raceState.p1); 
+    } 
+    if (p2) { 
+        var b2 = Math.min(maxBottom, 2 + raceState.p2 * step); 
+        p2.style.bottom = b2 + "%"; 
+        var s2 = Math.max(0.45, 1 - raceState.p2 * 0.055); 
+        p2.style.transform = "scale(" + s2 + ")"; 
+        p2.style.zIndex = String(20 - raceState.p2); 
+    } 
+} 
+ 
+/* ===================================================== 
+   RUBIK 2×2 
+   ===================================================== */ 
+var faceNames = ["U", "R", "F", "D", "L", "B"]; 
+var solvedColors = { U: "white", R: "red", F: "green", D: "yellow", L: "orange", B: "blue" }; 
+var cube = {}; 
+var rubikSolvedCelebrated = false; 
+var scrambleSequence = []; 
+var moveHistory = []; 
+var isAutoSolving = false; 
+var autoSolveTimer = null; 
+var manualSolveSequence = []; 
+var manualSolveStep = 0; 
+ 
+function createSolvedCube() { 
+    cube = {}; 
+    faceNames.forEach(function(face) { 
+        cube[face] = [solvedColors[face], solvedColors[face], solvedColors[face], solvedColors[face]]; 
+    }); 
+} 
+ 
+function rotateFace(face) { 
+    var old = cube[face].slice(); 
+    cube[face][0] = old[2]; 
+    cube[face][1] = old[0]; 
+    cube[face][2] = old[3]; 
+    cube[face][3] = old[1]; 
+} 
+function rotateFaceReverse(face) { 
+    var old = cube[face].slice(); 
+    cube[face][0] = old[1]; 
+    cube[face][1] = old[3]; 
+    cube[face][2] = old[0]; 
+    cube[face][3] = old[2]; 
+} 
+ 
+function moveU(clockwise) { 
+    if (clockwise === undefined) clockwise = true; 
+    if (!clockwise) { moveU(true); moveU(true); moveU(true); return; } 
+    rotateFace("U"); 
+    var F = cube.F.slice(), R = cube.R.slice(), B = cube.B.slice(), L = cube.L.slice(); 
+    cube.R[0] = F[0]; cube.R[1] = F[1]; 
+    cube.B[0] = R[0]; cube.B[1] = R[1]; 
+    cube.L[0] = B[0]; cube.L[1] = B[1]; 
+    cube.F[0] = L[0]; cube.F[1] = L[1]; 
+} 
+function moveD(clockwise) { 
+    if (clockwise === undefined) clockwise = true; 
+    if (!clockwise) { moveD(true); moveD(true); moveD(true); return; } 
+    rotateFace("D"); 
+    var F = cube.F.slice(), R = cube.R.slice(), B = cube.B.slice(), L = cube.L.slice(); 
+    cube.L[2] = F[2]; cube.L[3] = F[3]; 
+    cube.B[2] = L[2]; cube.B[3] = L[3]; 
+    cube.R[2] = B[2]; cube.R[3] = B[3]; 
+    cube.F[2] = R[2]; cube.F[3] = R[3]; 
+} 
+function moveR(clockwise) { 
+    if (clockwise === undefined) clockwise = true; 
+    if (!clockwise) { moveR(true); moveR(true); moveR(true); return; } 
+    rotateFace("R"); 
+    var U = cube.U.slice(), F = cube.F.slice(), D = cube.D.slice(), B = cube.B.slice(); 
+    cube.F[1] = D[1]; cube.F[3] = D[3]; 
+    cube.U[1] = F[1]; cube.U[3] = F[3]; 
+    cube.B[0] = U[3]; cube.B[2] = U[1]; 
+    cube.D[1] = B[2]; cube.D[3] = B[0]; 
+} 
+function moveL(clockwise) { 
+    if (clockwise === undefined) clockwise = true; 
+    if (!clockwise) { moveL(true); moveL(true); moveL(true); return; } 
+    rotateFace("L"); 
+    var U = cube.U.slice(), F = cube.F.slice(), D = cube.D.slice(), B = cube.B.slice(); 
+    cube.F[0] = U[0]; cube.F[2] = U[2]; 
+    cube.D[0] = F[0]; cube.D[2] = F[2]; 
+    cube.B[1] = D[0]; cube.B[3] = D[2]; 
+    cube.U[0] = B[3]; cube.U[2] = B[1]; 
+} 
+function moveF(clockwise) { 
+    if (clockwise === undefined) clockwise = true; 
+    if (!clockwise) { moveF(true); moveF(true); moveF(true); return; } 
+    rotateFace("F"); 
+    var U = cube.U.slice(), R = cube.R.slice(), D = cube.D.slice(), L = cube.L.slice(); 
+    cube.R[0] = U[2]; cube.R[2] = U[3]; 
+    cube.D[0] = R[2]; cube.D[1] = R[0]; 
+    cube.L[1] = D[0]; cube.L[3] = D[1]; 
+    cube.U[2] = L[3]; cube.U[3] = L[1]; 
+} 
+function moveB(clockwise) { 
+    if (clockwise === undefined) clockwise = true; 
+    if (!clockwise) { moveB(true); moveB(true); moveB(true); return; } 
+    rotateFace("B"); 
+    var U = cube.U.slice(), R = cube.R.slice(), D = cube.D.slice(), L = cube.L.slice(); 
+    cube.L[0] = U[1]; cube.L[2] = U[0]; 
+    cube.D[2] = L[0]; cube.D[3] = L[2]; 
+    cube.R[1] = D[3]; cube.R[3] = D[2]; 
+    cube.U[0] = R[1]; cube.U[1] = R[3]; 
+} 
+ 
+function performMoveWithoutCheck(move) { 
+    switch (move) { 
+        case "U": moveU(true); break; 
+        case "U'": moveU(false); break; 
+        case "D": moveD(true); break; 
+        case "D'": moveD(false); break; 
+        case "L": moveL(true); break; 
+        case "L'": moveL(false); break; 
+        case "R": moveR(true); break; 
+        case "R'": moveR(false); break; 
+        case "F": moveF(true); break; 
+        case "F'": moveF(false); break; 
+        case "B": moveB(true); break; 
+        case "B'": moveB(false); break; 
+    } 
+} 
+ 
+function performMove(move) { 
+    if (isAutoSolving) return; 
+    performMoveWithoutCheck(move); 
+    moveHistory.push(move); 
+    renderCube(); 
+    if (manualSolveSequence.length > 0) { 
+        var expectedMove = manualSolveSequence[manualSolveStep]; 
+        if (move === expectedMove) { 
+            manualSolveStep++; 
+            if (manualSolveStep >= manualSolveSequence.length) { 
+                clearSolvingButtons(); 
+                var guide = document.getElementById("manualSolveGuide"); 
+                if (guide) guide.innerHTML = "🏆 <strong>Chúc mừng! Bạn đã tự giải Rubik!</strong> 🎉"; 
+            } else { 
+                showManualSolveGuide(); 
+            } 
+        } else { 
+            var guide = document.getElementById("manualSolveGuide"); 
+            if (guide) { 
+                guide.innerHTML = "⚠️ Bạn vừa bấm <strong>" + move + "</strong>.<br>👉 Hãy bấm nút màu đỏ: <strong>" + expectedMove + "</strong>"; 
+            } 
+            clearSolvingButtons(); 
+            var nextButton = document.querySelector('.rubik-move[data-move="' + expectedMove + '"]'); 
+            if (nextButton) nextButton.classList.add("solving"); 
+        } 
+    } 
+    checkRubikSolved(); 
+} 
+ 
+function renderCube() { 
+    faceNames.forEach(function(face) { 
+        var faceElement = document.querySelector('.cube3d-face[data-face="' + face + '"]'); 
+        if (!faceElement) return; 
+        faceElement.innerHTML = ""; 
+        cube[face].forEach(function(color) { 
+            var sticker = document.createElement("div"); 
+            sticker.className = "sticker " + color; 
+            faceElement.appendChild(sticker); 
+        }); 
+    }); 
+} 
+ 
+function isRubikSolved() { 
+    for (var i = 0; i < faceNames.length; i++) { 
+        var colors = cube[faceNames[i]]; 
+        if (colors[0] !== colors[1] || colors[0] !== colors[2] || colors[0] !== colors[3]) return false; 
+    } 
+    return true; 
+} 
+ 
+function checkRubikSolved() { 
+    if (isRubikSolved() && !rubikSolvedCelebrated) { 
+        rubikSolvedCelebrated = true; 
+        var status = document.getElementById("rubikStatus"); 
+        if (status) status.textContent = "🏆 RUBIK ĐÃ ĐƯỢC GIẢI! 🎉"; 
+        createFireworks(); 
+        setTimeout(createFireworks, 400); 
+        setTimeout(createFireworks, 800); 
+        feedbackElement.textContent = "🎉 Tuyệt vời! Bạn đã giải xong Rubik!"; 
+        feedbackElement.style.color = "#159447"; 
+    } 
+} 
+ 
+function getInverseMove(move) { 
+    if (move.endsWith("'")) return move.substring(0, move.length - 1); 
+    return move + "'"; 
+} 
+ 
+function clearSolvingButtons() { 
+    document.querySelectorAll(".rubik-move").forEach(function(button) { 
+        button.classList.remove("solving"); 
+        button.classList.remove("completed-step"); 
+        button.disabled = false; 
+    }); 
+} 
+ 
+function showManualSolveGuide() { 
+    var guide = document.getElementById("manualSolveGuide"); 
+    if (!guide) return; 
+    if (!manualSolveSequence || manualSolveSequence.length === 0) { 
+        guide.innerHTML = "🏆 <strong>Rubik đã được giải!</strong>"; 
+        return; 
+    } 
+ 
+    // Dòng chữ thuần: F→L'→D→U'→... 
+    var plainSequence = manualSolveSequence.join("→"); 
+ 
+    var html = "🧩 <strong>Các nút cần bấm:</strong><br>"; 
+    html += '<div style="font-size:clamp(18px,2vw,24px);font-weight:900;letter-spacing:1px;margin:8px 0 12px;word-break:break-word;">' + plainSequence + "</div>"; 
+    html += '<div style="font-size:15px;color:#555;margin-bottom:8px;">Bấm lần lượt theo thứ tự (nút đỏ = bước hiện tại):</div>'; 
+ 
+    manualSolveSequence.forEach(function(move, index) { 
+        if (index > 0) html += '<span class="solve-arrow">→</span>'; 
+        var className = "solve-step"; 
+        if (index < manualSolveStep) className += " done"; 
+        else if (index === manualSolveStep) className += " next"; 
+        html += '<span class="' + className + '">' + move + "</span>"; 
+    }); 
+ 
+    if (manualSolveStep < manualSolveSequence.length) { 
+        html += '<div style="margin-top:10px;font-size:16px;color:#c0392b;">👉 Bước tiếp theo: <strong>' + manualSolveSequence[manualSolveStep] + "</strong></div>"; 
+    } 
+ 
+    guide.innerHTML = html; 
+    clearSolvingButtons(); 
+    var nextMove = manualSolveSequence[manualSolveStep]; 
+    if (!nextMove) return; 
+    var nextButton = document.querySelector('.rubik-move[data-move="' + nextMove + '"]'); 
+    if (nextButton) nextButton.classList.add("solving"); 
+} 
+ 
+function scrambleRubik() { 
+    if (isAutoSolving) return; 
+    createSolvedCube(); 
+    moveHistory = []; 
+    scrambleSequence = []; 
+    clearTimeout(autoSolveTimer); 
+    clearSolvingButtons(); 
+    rubikSolvedCelebrated = false; 
+    var moves = ["U","U'","D","D'","L","L'","R","R'","F","F'","B","B'"]; 
+    var previous = ""; 
+    var scrambleLength = 10 + Math.floor(Math.random() * 6); 
+    var scrambleText = []; 
+    for (var i = 0; i < scrambleLength; i++) { 
+        var move; 
+        do { move = moves[Math.floor(Math.random() * moves.length)]; } 
+        while (move[0] === previous); 
+        previous = move[0]; 
+        scrambleSequence.push(move); 
+        performMoveWithoutCheck(move); 
+        moveHistory.push(move); 
+        scrambleText.push(move); 
+    } 
+    renderCube(); 
+    var status = document.getElementById("rubikStatus"); 
+    if (status) status.textContent = "🎲 Đã trộn! Hãy bấm các nút theo hướng dẫn để giải."; 
+    var info = document.getElementById("autoSolveInfo"); 
+    if (info) info.textContent = "Chuỗi trộn: " + scrambleText.join(" "); 
+    manualSolveSequence = scrambleSequence.slice().reverse().map(getInverseMove); 
+    manualSolveStep = 0; 
+    showManualSolveGuide(); 
+    feedbackElement.textContent = ""; 
+} 
+ 
+function resetRubik() { 
+    clearTimeout(autoSolveTimer); 
+    isAutoSolving = false; 
+    scrambleSequence = []; 
+    moveHistory = []; 
+    manualSolveSequence = []; 
+    manualSolveStep = 0; 
+    clearSolvingButtons(); 
+    createSolvedCube(); 
+    rubikSolvedCelebrated = false; 
+    renderCube(); 
+    var status = document.getElementById("rubikStatus"); 
+    if (status) status.textContent = 'Hãy bấm "🎲 Trộn Rubik" để bắt đầu!'; 
+    var info = document.getElementById("autoSolveInfo"); 
+    if (info) info.textContent = ""; 
+    var guide = document.getElementById("manualSolveGuide"); 
+    if (guide) guide.innerHTML = ""; 
+    feedbackElement.textContent = ""; 
+} 
+ 
+function autoSolveRubik() { 
+    if (isAutoSolving) return; 
+    if (!scrambleSequence || scrambleSequence.length === 0) { 
+        var status = document.getElementById("rubikStatus"); 
+        if (status) status.textContent = "⚠️ Hãy bấm 🎲 Trộn Rubik trước."; 
+        return; 
+    } 
+    if (isRubikSolved()) { 
+        var status2 = document.getElementById("rubikStatus"); 
+        if (status2) status2.textContent = "✅ Rubik đã hoàn thành rồi!"; 
+        return; 
+    } 
+    isAutoSolving = true; 
+    rubikSolvedCelebrated = false; 
+    document.querySelectorAll(".rubik-move").forEach(function(b) { b.disabled = true; }); 
+    var scrambleBtn = document.getElementById("scrambleRubikBtn"); 
+    var resetBtn = document.getElementById("resetRubikBtn"); 
+    if (scrambleBtn) scrambleBtn.disabled = true; 
+    if (resetBtn) resetBtn.disabled = true; 
+ 
+    var solution = moveHistory.slice().reverse().map(getInverseMove); 
+    var step = 0; 
+    var statusEl = document.getElementById("rubikStatus"); 
+    if (statusEl) statusEl.textContent = "🤖 Đang tự giải Rubik..."; 
+    var infoEl = document.getElementById("autoSolveInfo"); 
+    if (infoEl) infoEl.textContent = "Chuẩn bị tự giải..."; 
+ 
+    function nextSolveStep() { 
+        if (step >= solution.length) { 
+            clearSolvingButtons(); 
+            isAutoSolving = false; 
+            document.querySelectorAll(".rubik-move").forEach(function(b) { b.disabled = false; }); 
+            if (scrambleBtn) scrambleBtn.disabled = false; 
+            if (resetBtn) resetBtn.disabled = false; 
+            scrambleSequence = []; 
+            moveHistory = []; 
+            if (statusEl) statusEl.textContent = "🏆 RUBIK ĐÃ ĐƯỢC GIẢI! 🎉"; 
+            if (infoEl) infoEl.textContent = "🤖 Đã tự giải xong!"; 
+            rubikSolvedCelebrated = false; 
+            checkRubikSolved(); 
+            return; 
+        } 
+        var move = solution[step]; 
+        clearSolvingButtons(); 
+        var btn = document.querySelector('.rubik-move[data-move="' + move + '"]'); 
+        if (btn) btn.classList.add("solving"); 
+        if (statusEl) statusEl.textContent = "🤖 Đang tự giải..."; 
+        if (infoEl) infoEl.textContent = "Bước " + (step + 1) + "/" + solution.length + ": " + move; 
+        performMoveWithoutCheck(move); 
+        renderCube(); 
+        step++; 
+        autoSolveTimer = setTimeout(nextSolveStep, 550); 
+    } 
+    nextSolveStep(); 
+} 
+ 
+function createRubikGame() { 
+    questionElement.innerHTML = ""; 
+    questionElement.textContent = "🧊 Rubik 2×2"; 
+    questionSubElement.textContent = "Rubik 3D — kéo chuột để xoay khối, bấm nút U/R/F... để xoay mặt."; 
+    answersElement.className = ""; 
+    answersElement.style.visibility = "visible"; 
+    answersElement.innerHTML = ""; 
+    feedbackElement.textContent = ""; 
+ 
+    var wrap = document.createElement("div"); 
+    wrap.className = "rubik-wrap"; 
+ 
+    var status = document.createElement("div"); 
+    status.id = "rubikStatus"; 
+    status.className = "rubik-status"; 
+    status.textContent = 'Hãy bấm "🎲 Trộn Rubik" để bắt đầu!'; 
+    wrap.appendChild(status); 
+ 
+    var viewHint = document.createElement("div"); 
+    viewHint.className = "view-hint"; 
+    viewHint.textContent = "🖱️ Kéo chuột / chạm để xoay khối 3D — hoặc dùng nút bên dưới"; 
+    wrap.appendChild(viewHint); 
+ 
+    var scene = document.createElement("div"); 
+    scene.className = "cube3d-scene"; 
+    scene.id = "cube3dScene"; 
+    var cubeEl = document.createElement("div"); 
+    cubeEl.className = "cube3d"; 
+    cubeEl.id = "cube3d"; 
+    ["U","D","F","B","R","L"].forEach(function(f) { 
+        var face = document.createElement("div"); 
+        face.className = "cube3d-face face-" + f; 
+        face.setAttribute("data-face", f); 
+        cubeEl.appendChild(face); 
+    }); 
+    scene.appendChild(cubeEl); 
+    wrap.appendChild(scene); 
+ 
+    /* Xoay góc nhìn khối 3D */ 
+    var cubeRotX = -25; 
+    var cubeRotY = 35; 
+    function applyCubeView() { 
+        cubeEl.style.transform = "rotateX(" + cubeRotX + "deg) rotateY(" + cubeRotY + "deg)"; 
+    } 
+    applyCubeView(); 
+ 
+    var dragging = false; 
+    var lastX = 0, lastY = 0; 
+    function onPointerDown(e) { 
+        dragging = true; 
+        lastX = e.clientX || (e.touches && e.touches[0].clientX) || 0; 
+        lastY = e.clientY || (e.touches && e.touches[0].clientY) || 0; 
+        e.preventDefault(); 
+    } 
+    function onPointerMove(e) { 
+        if (!dragging) return; 
+        var x = e.clientX || (e.touches && e.touches[0].clientX) || 0; 
+        var y = e.clientY || (e.touches && e.touches[0].clientY) || 0; 
+        var dx = x - lastX; 
+        var dy = y - lastY; 
+        lastX = x; 
+        lastY = y; 
+        cubeRotY += dx * 0.5; 
+        cubeRotX -= dy * 0.5; 
+        if (cubeRotX > 80) cubeRotX = 80; 
+        if (cubeRotX < -80) cubeRotX = -80; 
+        applyCubeView(); 
+        e.preventDefault(); 
+    } 
+    function onPointerUp() { dragging = false; } 
+    scene.addEventListener("mousedown", onPointerDown); 
+    window.addEventListener("mousemove", onPointerMove); 
+    window.addEventListener("mouseup", onPointerUp); 
+    scene.addEventListener("touchstart", onPointerDown, { passive: false }); 
+    window.addEventListener("touchmove", onPointerMove, { passive: false }); 
+    window.addEventListener("touchend", onPointerUp); 
+ 
+    var viewControls = document.createElement("div"); 
+    viewControls.className = "view-controls"; 
+    var viewMoves = [ 
+        { label: "↺ Trái", dx: -25, dy: 0 }, 
+        { label: "↻ Phải", dx: 25, dy: 0 }, 
+        { label: "↑ Lên", dx: 0, dy: -20 }, 
+        { label: "↓ Xuống", dx: 0, dy: 20 }, 
+        { label: "🏠 Mặc định", reset: true } 
+    ]; 
+    viewMoves.forEach(function(vm) { 
+        var vb = document.createElement("button"); 
+        vb.type = "button"; 
+        vb.className = "view-btn"; 
+        vb.textContent = vm.label; 
+        vb.onmouseenter = function() { removeFocus(); vb.classList.add("tv-focused"); }; 
+        vb.onclick = function(e) { 
+            e.preventDefault(); 
+            e.stopPropagation(); 
+            if (vm.reset) { cubeRotX = -25; cubeRotY = 35; } 
+            else { cubeRotY += vm.dx; cubeRotX += vm.dy; if (cubeRotX > 80) cubeRotX = 80; if (cubeRotX < -80) cubeRotX = -80; } 
+            applyCubeView(); 
+            return false; 
+        }; 
+        viewControls.appendChild(vb); 
+    }); 
+    wrap.appendChild(viewControls); 
+ 
+    var controls = document.createElement("div"); 
+    controls.className = "rubik-controls"; 
+    ["U","U'","D","D'","L","L'","R","R'","F","F'","B","B'"].forEach(function(m) { 
+        var btn = document.createElement("button"); 
+        btn.type = "button"; 
+        btn.className = "rubik-move"; 
+        btn.setAttribute("data-move", m); 
+        btn.textContent = m; 
+        btn.onmouseenter = function() { 
+            removeFocus(); 
+            btn.classList.add("tv-focused"); 
+        }; 
+        btn.onclick = function(e) { 
+            e.preventDefault(); 
+            e.stopPropagation(); 
+            if (isAutoSolving) return; 
+            performMove(m); 
+            return false; 
+        }; 
+        controls.appendChild(btn); 
+    }); 
+    wrap.appendChild(controls); 
+ 
+    var autoInfo = document.createElement("div"); 
+    autoInfo.id = "autoSolveInfo"; 
+    autoInfo.className = "auto-solve-info"; 
+    wrap.appendChild(autoInfo); 
+ 
+    var guide = document.createElement("div"); 
+    guide.id = "manualSolveGuide"; 
+    guide.className = "manual-solve-guide"; 
+    wrap.appendChild(guide); 
+ 
+    var actions = document.createElement("div"); 
+    actions.className = "rubik-actions"; 
+ 
+    function bindRubikAction(btn, handler) { 
+        btn.onmouseenter = function() { 
+            removeFocus(); 
+            btn.classList.add("tv-focused"); 
+        }; 
+        btn.onclick = function(e) { 
+            e.preventDefault(); 
+            e.stopPropagation(); 
+            handler(); 
+            return false; 
+        }; 
+    } 
+ 
+    var scrambleBtn = document.createElement("button"); 
+    scrambleBtn.type = "button"; 
+    scrambleBtn.id = "scrambleRubikBtn"; 
+    scrambleBtn.className = "rubik-action scramble-btn"; 
+    scrambleBtn.textContent = "🎲 Trộn Rubik"; 
+    bindRubikAction(scrambleBtn, scrambleRubik); 
+    actions.appendChild(scrambleBtn); 
+ 
+    var autoBtn = document.createElement("button"); 
+    autoBtn.type = "button"; 
+    autoBtn.className = "rubik-action auto-solve-btn"; 
+    autoBtn.textContent = "🤖 Tự giải"; 
+    bindRubikAction(autoBtn, autoSolveRubik); 
+    actions.appendChild(autoBtn); 
+ 
+    var resetBtn = document.createElement("button"); 
+    resetBtn.type = "button"; 
+    resetBtn.id = "resetRubikBtn"; 
+    resetBtn.className = "rubik-action rubik-reset-btn"; 
+    resetBtn.textContent = "🔄 Làm lại"; 
+    bindRubikAction(resetBtn, resetRubik); 
+    actions.appendChild(resetBtn); 
+ 
+    wrap.appendChild(actions); 
+ 
+    var info = document.createElement("div"); 
+    info.className = "rubik-info"; 
+    info.innerHTML = 
+        '<div class="legend-title">📖 Hướng dẫn Rubik 3D</div>' + 
+        '<p style="margin:0 0 8px;text-align:center;">Kéo chuột / chạm vào khối để <strong>xoay góc nhìn</strong>. Nút U, R, F... dùng để <strong>xoay mặt</strong> (thuận hoặc ngược chiều kim đồng hồ).</p>' + 
+        '<table>' + 
+        '<tr><td>U</td><td><strong>Up</strong> — Mặt trên (trắng). Quay <strong>thuận</strong> chiều kim đồng hồ.</td></tr>' + 
+        '<tr><td>U\'</td><td>Mặt trên — Quay <strong>ngược</strong> chiều kim đồng hồ.</td></tr>' + 
+        '<tr><td>D</td><td><strong>Down</strong> — Mặt dưới (vàng). Quay <strong>thuận</strong> chiều kim đồng hồ.</td></tr>' + 
+        '<tr><td>D\'</td><td>Mặt dưới — Quay <strong>ngược</strong> chiều kim đồng hồ.</td></tr>' + 
+        '<tr><td>F</td><td><strong>Front</strong> — Mặt trước (xanh lá). Quay <strong>thuận</strong> chiều kim đồng hồ.</td></tr>' + 
+        '<tr><td>F\'</td><td>Mặt trước — Quay <strong>ngược</strong> chiều kim đồng hồ.</td></tr>' + 
+        '<tr><td>B</td><td><strong>Back</strong> — Mặt sau (xanh dương). Quay <strong>thuận</strong> chiều kim đồng hồ.</td></tr>' + 
+        '<tr><td>B\'</td><td>Mặt sau — Quay <strong>ngược</strong> chiều kim đồng hồ.</td></tr>' + 
+        '<tr><td>L</td><td><strong>Left</strong> — Mặt trái (cam). Quay <strong>thuận</strong> chiều kim đồng hồ.</td></tr>' + 
+        '<tr><td>L\'</td><td>Mặt trái — Quay <strong>ngược</strong> chiều kim đồng hồ.</td></tr>' + 
+        '<tr><td>R</td><td><strong>Right</strong> — Mặt phải (đỏ). Quay <strong>thuận</strong> chiều kim đồng hồ.</td></tr>' + 
+        '<tr><td>R\'</td><td>Mặt phải — Quay <strong>ngược</strong> chiều kim đồng hồ.</td></tr>' + 
+        '</table>' + 
+        '<p style="margin:10px 0 0;text-align:center;font-size:14px;color:#555;">Dấu <strong>\'</strong> = quay ngược. Ví dụ: F = quay mặt trước thuận, F\' = quay mặt trước ngược.</p>'; 
+    wrap.appendChild(info); 
+ 
+    answersElement.appendChild(wrap); 
+ 
+    createSolvedCube(); 
+    renderCube(); 
+    scrambleSequence = []; 
+    moveHistory = []; 
+    manualSolveSequence = []; 
+    manualSolveStep = 0; 
+    rubikSolvedCelebrated = false; 
+    isAutoSolving = false; 
+} 
+ 
+/* ===================================================== 
+   CHECK ANSWER / FINISH / HOME 
+   ===================================================== */ 
+function checkAnswer(value) {
+    if (answerLocked) return;
+
+    answerLocked = true;
+
+    var buttons = answersElement.getElementsByTagName("button");
+    for (var i = 0; i < buttons.length; i++) {
+        buttons[i].disabled = true;
+    }
+
+    var correct =
+        String(value) === String(currentCorrectAnswer);
+
+    if (correct) {
+        score++;
+        roundScore++;
+        correctStreak++;
+
+        scoreElement.textContent = score;
+        feedbackElement.style.color = "#159447";
+
+        /*
+         * ĐÚNG 5 CÂU LIÊN TIẾP:
+         * Pháo hoa nhỏ / vừa.
+         */
+        if (correctStreak === 5) {
+            feedbackElement.textContent =
+                "🔥 5 CÂU ĐÚNG LIÊN TIẾP! 🔥";
+
+            createFireworks(false);
+
+            setTimeout(function() {
+                createFireworks(false);
+            }, 250);
+        }
+
+        /*
+         * HOÀN THÀNH CÂU 10:
+         * Pháo hoa lớn, bắn nhiều đợt.
+         */
+        else if (questionIndex === totalQuestions) {
+            feedbackElement.textContent =
+                "🏆 HOÀN THÀNH 10 CÂU! 🏆";
+
+            createFireworks(true);
+
+            setTimeout(function() {
+                createFireworks(true);
+            }, 350);
+
+            setTimeout(function() {
+                createFireworks(true);
+            }, 700);
+
+            setTimeout(function() {
+                createFireworks(true);
+            }, 1050);
+
+            setTimeout(function() {
+                createFireworks(true);
+            }, 1400);
+        }
+
+        else {
+            feedbackElement.textContent =
+                "🎉 Chính xác!";
+        }
+
+        setTimeout(function() {
+            nextQuestion();
+        }, 900);
+
+    } else {
+        /*
+         * Sai -> mất chuỗi đúng liên tiếp.
+         */
+        correctStreak = 0;
+
+        feedbackElement.textContent =
+            "Chưa đúng, thử câu tiếp theo nhé!";
+
+        feedbackElement.style.color = "#d35400";
+
+        setTimeout(function() {
+            nextQuestion();
+        }, 1100);
+    }
+} 
+ 
+function finishGame() { 
+    progressFill.style.width = "100%"; 
+    resultBox.style.display = "block"; 
+    if (gameType === "race") { 
+        var raceWinnerText = raceState.p1 > raceState.p2 
+            ? "🟠 Người 1 có nhiều điểm hơn!" 
+            : (raceState.p2 > raceState.p1 ? "🔵 Người 2 có nhiều điểm hơn!" : "🤝 Hai người hòa nhau!"); 
+        resultScore.textContent = raceWinnerText + "\nNgười 1: " + raceState.p1 + " điểm — Người 2: " + raceState.p2 + " điểm"; 
+        resultScore.style.whiteSpace = "pre-line"; 
+    } else { 
+        resultScore.textContent = "Bạn được " + score + " / " + totalQuestions + " điểm"; 
+    } 
+    questionElement.textContent = "Tuyệt vời!"; 
+    questionSubElement.textContent = "Bạn đã hoàn thành trò chơi."; 
+    answersElement.innerHTML = ""; 
+    feedbackElement.textContent = ""; 
+    removeFocus(); 
+} 
+ 
+function restartGame() { 
+    startGame(gameType); 
+} 
+ 
+function goHome() { 
+    if (memoryTimer) { clearTimeout(memoryTimer); memoryTimer = null; } 
+    if (autoSolveTimer) { clearTimeout(autoSolveTimer); autoSolveTimer = null; } 
+    isAutoSolving = false; 
+    gameScreen.style.display = "none"; 
+    homeScreen.style.display = "block"; 
+    resultBox.style.display = "none"; 
+    answersElement.innerHTML = ""; 
+    feedbackElement.textContent = ""; 
+    progressArea.style.display = "block"; 
+    scoreBox.style.display = "block"; 
+    removeFocus(); 
+    var cards = document.querySelectorAll(".game-card"); 
+    if (cards.length > 0) { 
+        tvFocusIndex = 0; 
+        cards[0].classList.add("tv-focused"); 
+    } 
+} 
+ 
+function createFireworks(big) {
+    var layer = document.getElementById("fireworksLayer");
+    if (!layer) return;
+
+    var centerX = window.innerWidth / 2;
+    var centerY = window.innerHeight / 3;
+
+    var particleCount = big ? 95 : 45;
+    var minDistance = big ? 120 : 80;
+    var maxDistance = big ? 430 : 260;
+    var particleMin = big ? 9 : 7;
+    var particleMax = big ? 16 : 17;
+
+    for (var i = 0; i < particleCount; i++) {
+        var particle = document.createElement("div");
+        particle.className = "firework-particle";
+
+        var angle = Math.random() * Math.PI * 2;
+        var distance =
+            minDistance +
+            Math.random() * (maxDistance - minDistance);
+
+        particle.style.left = centerX + "px";
+        particle.style.top = centerY + "px";
+
+        particle.style.setProperty(
+            "--dx",
+            Math.cos(angle) * distance + "px"
+        );
+
+        particle.style.setProperty(
+            "--dy",
+            Math.sin(angle) * distance + "px"
+        );
+
+        var size =
+            particleMin +
+            Math.random() * (particleMax - particleMin);
+
+        particle.style.width = size + "px";
+        particle.style.height = size + "px";
+
+        var colors = [
+            "#ff4d4d",
+            "#ffcc00",
+            "#55d66b",
+            "#4da6ff",
+            "#9b59ff",
+            "#ff66cc",
+            "#00c8ff",
+            "#ffffff"
+        ];
+
+        particle.style.background =
+            colors[randomInt(0, colors.length - 1)];
+
+        if (big) {
+            particle.style.boxShadow =
+                "0 0 12px " + particle.style.background;
+        }
+
+        layer.appendChild(particle);
+
+        (function(p, duration) {
+            setTimeout(function() {
+                if (p && p.parentNode) {
+                    p.parentNode.removeChild(p);
+                }
+            }, duration);
+        })(particle, big ? 1300 : 1000);
+    }
+}
+
+/* TV FOCUS */
+ 
+var tvFocusIndex = 0; 
+function getFocusableButtons() { 
+    var list = []; 
+    var selector = ".game-card, .answer-button, .big-button"; 
+    var elements = document.querySelectorAll(selector); 
+    for (var i = 0; i < elements.length; i++) { 
+        if (elements[i].offsetParent !== null && !elements[i].disabled) list.push(elements[i]); 
+    } 
+    return list; 
+} 
+function removeFocus() { 
+    var elements = document.querySelectorAll(".tv-focused"); 
+    for (var i = 0; i < elements.length; i++) elements[i].classList.remove("tv-focused"); 
+} 
+function focusFirstAnswer() { 
+    var buttons = document.querySelectorAll(".answer-button"); 
+    if (buttons.length > 0) { 
+        removeFocus(); 
+        buttons[0].classList.add("tv-focused"); 
+        tvFocusIndex = 0; 
+    } 
+} 
+ 
+function initGameButtons() { 
+    var buttons = document.querySelectorAll(".game-card"); 
+    for (var i = 0; i < buttons.length; i++) { 
+        (function(button) { 
+            button.onmouseenter = function() { 
+                removeFocus(); 
+                button.classList.add("tv-focused"); 
+            }; 
+            button.onclick = function(event) { 
+                if (event) { event.preventDefault(); event.stopPropagation(); } 
+                var type = button.getAttribute("data-game"); 
+                if (type) startGame(type); 
+                return false; 
+            }; 
+        })(buttons[i]); 
+    } 
+} 
+ 
+document.getElementById("btnHome").onclick = function() { goHome(); return false; }; 
+document.getElementById("btnRestart").onclick = function() { restartGame(); return false; }; 
+document.getElementById("btnResultRestart").onclick = function() { restartGame(); return false; }; 
+document.getElementById("btnResultHome").onclick = function() { goHome(); return false; }; 
+ 
+window.startGame = startGame; 
+window.nextQuestion = nextQuestion; 
+window.checkAnswer = checkAnswer; 
+window.restartGame = restartGame; 
+window.goHome = goHome; 
+ 
+function initPage() { 
+    initGameButtons(); 
+    var test = document.getElementById("tvTest"); 
+    if (test) { 
+        test.textContent = "JavaScript OK"; 
+        setTimeout(function() { test.style.opacity = "0"; }, 1500); 
+    } 
+    removeFocus(); 
+} 
+ 
+if (document.readyState === "loading") { 
+    document.addEventListener("DOMContentLoaded", initPage, false); 
+} else { 
+    initPage(); 
+} 
+</script> 
+</body> 
+</html> code mày mấy khối rubik ko thể hiện được, và trên tivi nó bị từng phần trò chơi nó ko cô động lại  ví du 3 trò trên 1 hàng mà hiện bị bị 1 trò 1 hàng

@@ -1,0 +1,1020 @@
+﻿<div class="text-center">
+
+    <h1>ParentControl</h1>
+
+    
+    <label>
+        Tên thiết bị:
+    </label>
+
+    
+    <input type="text"
+           id="txtDeviceName"
+           placeholder="Ví dụ: Máy tính phòng khách"
+           style="width:300px;" />
+
+    <br />
+    <br />
+
+    <button id="btnEnableNotification">
+        🔔 Đăng ký thiết bị
+    </button>
+
+    <p id="notificationStatus"></p>
+
+    <br />
+    <br />
+
+    <a asp-controller="AssetQr"
+       asp-action="Index"
+       style="
+        display:inline-block;
+        padding:10px 18px;
+        font-size:16px;
+        border:none;
+        border-radius:8px;
+        cursor:pointer;
+        background:#059669;
+        color:white;
+        text-decoration:none;
+        ">
+        📦 Quản lý tài sản QR
+    </a>
+    <!-- =====================================================
+         NÚT MỞ QUÉT CCCD / PASSPORT
+         CHỈ CÓ 1 NÚT DUY NHẤT
+    ====================================================== -->
+
+    <button type="button"
+            id="btnOpenDocumentScanner"
+            style="
+        padding:10px 18px;
+        font-size:16px;
+        border:none;
+        border-radius:8px;
+        cursor:pointer;
+        background:#007bff;
+        color:white;
+        ">
+        📷 Quét CCCD / Passport
+    </button>
+    <a asp-controller="Home"
+       asp-action="Play"
+       style="
+        display:inline-block;
+        margin:15px 0;
+        padding:14px 28px;
+        background:#7c3aed;
+        color:white;
+        text-decoration:none;
+        border-radius:12px;
+        font-size:20px;
+        font-weight:bold;
+        box-shadow:0 4px 10px rgba(0,0,0,.15);
+        ">
+        🎮 Khu vui chơi học tập
+    </a>
+
+
+    <hr />
+
+
+    <!-- =====================================================
+         THIẾT BỊ ĐÃ ĐĂNG KÝ
+         GIỮ NGUYÊN
+    ====================================================== -->
+
+    <h2>📱💻 Thiết bị đã đăng ký</h2>
+
+    <div id="deviceList">
+        Đang tải...
+    </div>
+
+
+    <!-- =====================================================
+         CHỌN THIẾT BỊ NHẬN CẢNH BÁO
+         GIỮ NGUYÊN
+    ====================================================== -->
+
+    <hr />
+
+    <h2>🎯 Thiết bị nhận cảnh báo</h2>
+
+    <div style="margin-bottom:15px;">
+
+        <button type="button"
+                id="btnSelectAllDevices">
+            ☑️ Chọn tất cả
+        </button>
+
+        <button type="button"
+                id="btnUnselectAllDevices">
+            ⬜ Bỏ chọn tất cả
+        </button>
+
+    </div>
+
+
+    <div id="selectedDeviceInfo"
+         style="
+        margin-bottom:15px;
+        font-weight:bold;
+        ">
+        Chưa chọn thiết bị nào
+    </div>
+
+
+    <div id="voiceDeviceList">
+        Đang tải danh sách thiết bị...
+    </div>
+
+
+    <!-- =====================================================
+         THỜI GIAN DÙNG CHUNG
+         GIỮ NGUYÊN
+    ====================================================== -->
+
+    <div style="
+        margin-top:20px;
+        margin-bottom:20px;
+        padding:15px;
+        border:1px solid #ddd;
+        border-radius:10px;
+        ">
+
+        <label for="txtDurationMinutes">
+            ⏱️ Thời gian đếm ngược:
+        </label>
+
+        <input type="number"
+               id="txtDurationMinutes"
+               min="0"
+               step="1"
+               value="0"
+               placeholder="Số phút"
+               style="
+        width:120px;
+        padding:8px;
+        margin-left:10px;
+        " />
+
+        <span style="margin-left:8px;">
+            phút
+        </span>
+
+        <p style="
+            margin-top:8px;
+            margin-bottom:0;
+            color:#666;
+            ">
+            Nhập 0 nếu không muốn đếm ngược.
+        </p>
+
+    </div>
+
+
+    <!-- =====================================================
+         ÂM THANH CẢNH BÁO CÓ SẴN
+         GIỮ NGUYÊN
+    ====================================================== -->
+
+    <hr />
+
+    <div style="
+        margin-top:20px;
+        padding:20px;
+        border:1px solid #ddd;
+        border-radius:10px;
+        ">
+
+        <h2>🔊 Âm thanh cảnh báo có sẵn</h2>
+
+        <p>
+            Chọn một âm thanh có sẵn để gửi nhanh đến máy Windows.
+        </p>
+
+        <div style="margin-bottom:15px;">
+
+            <label for="selectSound">
+                Âm thanh:
+            </label>
+
+            <select id="selectSound"
+                    style="
+                width:300px;
+                padding:8px;
+                margin-left:10px;
+                ">
+
+                <option value="">
+                    -- Chọn âm thanh --
+                </option>
+
+                <option value="canhbao1">
+                    🔊 Hết giờ chơi
+                </option>
+
+                <option value="canhbao2">
+                    🔊 Hết giờ chơi
+                </option>
+
+                <option value="canhbao3">
+                    🔊 Hết giờ chơi_mẹ
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <button type="button"
+                id="btnSendPresetVoice"
+                disabled>
+            📢 Gửi âm thanh có sẵn
+        </button>
+
+
+        <div id="presetVoiceStatus"
+             style="margin-top:10px;">
+        </div>
+
+
+        <div id="voiceSendingStatus"
+             style="
+            margin-top:15px;
+            padding:12px;
+            border-radius:8px;
+            font-weight:bold;
+            display:none;
+            ">
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         GHI ÂM CẢNH BÁO
+         GIỮ NGUYÊN
+    ====================================================== -->
+
+    <div style="
+        margin-top:20px;
+        padding:20px;
+        border:1px solid #ddd;
+        border-radius:10px;
+        ">
+
+        <h2>🎙️ Ghi âm cảnh báo</h2>
+
+
+        <div style="margin-bottom:15px;">
+
+            <button type="button"
+                    id="btnStartRecord">
+                🎙️ Bắt đầu ghi âm
+            </button>
+
+            <button type="button"
+                    id="btnStopRecord"
+                    disabled>
+                🛑 Dừng ghi âm
+            </button>
+
+        </div>
+
+
+        <div id="recordStatus">
+            Chưa ghi âm
+        </div>
+
+
+        <audio id="audioPreview"
+               controls
+               style="
+            display:none;
+            width:100%;
+            max-width:500px;
+            margin-top:15px;
+            ">
+        </audio>
+
+
+        <div style="margin-top:20px;">
+
+            <button type="button"
+                    id="btnSendVoiceAlert"
+                    disabled>
+                📢 Gửi cảnh báo ghi âm
+            </button>
+
+        </div>
+
+
+        <div id="voiceSendStatus"
+             style="margin-top:10px;">
+        </div>
+
+
+        <!-- =====================================================
+             WEBRTC PANEL
+             GIỮ NGUYÊN CHỨC NĂNG CŨ
+        ====================================================== -->
+
+        <div id="webRtcPanel"
+             style="
+            display:none;
+            margin-top:20px;
+            padding:15px;
+            border:2px solid #2196f3;
+            border-radius:10px;
+            background:#f5f9ff;
+            ">
+
+            <h3>📹 Cuộc gọi Camera</h3>
+
+
+            <div style="
+                display:flex;
+                gap:15px;
+                flex-wrap:wrap;
+                ">
+
+
+                <!-- Camera điện thoại/Web -->
+
+                <div>
+
+                    <div style="
+                        font-weight:bold;
+                        margin-bottom:5px;
+                        ">
+                        📱 Camera của Web
+                    </div>
+
+
+                    <video id="webRtcLocalVideo"
+                           autoplay
+                           muted
+                           playsinline
+                           style="
+                        width:320px;
+                        max-width:100%;
+                        background:#000;
+                        border-radius:8px;
+                        ">
+                    </video>
+
+                </div>
+
+
+                <!-- Camera Agent -->
+
+                <div>
+
+                    <div style="
+                        font-weight:bold;
+                        margin-bottom:5px;
+                        ">
+                        🖥️ Camera của máy Agent
+                    </div>
+
+
+                    <video id="webRtcRemoteVideo"
+                           autoplay
+                           playsinline
+                           style="
+                        width:320px;
+                        max-width:100%;
+                        background:#000;
+                        border-radius:8px;
+                        ">
+                    </video>
+
+                </div>
+
+            </div>
+
+
+            <div id="webRtcStatus"
+                 style="
+                margin-top:12px;
+                padding:10px;
+                font-weight:bold;
+                ">
+                📹 Đang chuẩn bị camera...
+            </div>
+
+
+            <div style="margin-top:10px;">
+
+                <span id="webRtcMicStatus">
+                    🎤 Microphone: Chưa bật
+                </span>
+
+                &nbsp;&nbsp;
+
+                <span id="webRtcCameraStatus">
+                    📹 Camera: Chưa bật
+                </span>
+
+            </div>
+
+
+            <br>
+
+
+            <button type="button"
+                    id="btnEndWebRtc"
+                    style="
+                padding:10px 20px;
+                background:#d32f2f;
+                color:white;
+                border:0;
+                border-radius:6px;
+                cursor:pointer;
+                ">
+                ✕ Kết thúc cuộc gọi
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =============================================================
+     POPUP QUÉT CCCD / PASSPORT
+
+QUAN TRỌNG:
+     - Nằm NGOÀI .text-center
+     - Nằm NGOÀI webRtcPanel
+     - Chỉ có 1 documentScannerModal
+     - Không ảnh hưởng layout ParentControl cũ
+============================================================= -->
+
+<div id="documentScannerModal"
+     style="
+    display:none;
+    position:fixed;
+    inset:0;
+    z-index:999999;
+    background:rgba(0,0,0,0.88);
+    overflow:auto;
+    ">
+
+
+    <!-- =========================================================
+         KHUNG POPUP
+    ========================================================== -->
+
+    <div style="
+        width:96%;
+        max-width:1100px;
+        margin:20px auto;
+        background:white;
+        border-radius:14px;
+        overflow:hidden;
+        box-shadow:0 20px 60px rgba(0,0,0,.6);
+        ">
+
+
+        <!-- =====================================================
+             HEADER
+        ====================================================== -->
+
+        <div style="
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            padding:14px 18px;
+            background:#111827;
+            color:white;
+            ">
+
+            <div style="
+                font-size:20px;
+                font-weight:bold;
+                ">
+                📷 Quét CCCD / Passport
+            </div>
+
+
+            <button type="button"
+                    id="btnCloseDocumentScanner"
+                    style="
+                width:42px;
+                height:42px;
+                border:0;
+                border-radius:50%;
+                background:#dc3545;
+                color:white;
+                font-size:22px;
+                font-weight:bold;
+                cursor:pointer;
+                ">
+                ✕
+            </button>
+
+        </div>
+
+
+        <!-- =====================================================
+             CAMERA
+        ====================================================== -->
+
+        <div style="
+            background:#000;
+            padding:15px;
+            ">
+
+
+            <div id="documentCameraContainer"
+                 style="
+                position:relative;
+                width:100%;
+                max-width:1000px;
+                margin:auto;
+                overflow:hidden;
+                border-radius:10px;
+                background:#000;
+                ">
+
+
+                <video id="documentCamera"
+                       autoplay
+                       muted
+                       playsinline
+                       style="
+                    display:block;
+                    width:100%;
+                    height:auto;
+                    max-height:70vh;
+                    object-fit:contain;
+                    background:#000;
+                    ">
+                </video>
+
+
+                <!-- =================================================
+                     KHUNG XANH QUÉT
+                ================================================== -->
+
+                <div id="documentScanFrame"
+                     style="
+                    position:absolute;
+                    left:5%;
+                    right:5%;
+                    top:25%;
+                    height:50%;
+                    border:3px solid #00ff66;
+                    border-radius:10px;
+                    pointer-events:none;
+                    box-shadow:
+                    0 0 15px #00ff66,
+                    inset 0 0 15px rgba(0,255,100,.25);
+                    ">
+
+
+                    <!-- GÓC TRÊN TRÁI -->
+
+                    <div style="
+                    position:absolute;
+                    left:-3px;
+                    top:-3px;
+                    width:40px;
+                    height:40px;
+                    border-left:5px solid #00ff66;
+                    border-top:5px solid #00ff66;
+                    "></div>
+
+
+                    <!-- GÓC TRÊN PHẢI -->
+
+                    <div style="
+                    position:absolute;
+                    right:-3px;
+                    top:-3px;
+                    width:40px;
+                    height:40px;
+                    border-right:5px solid #00ff66;
+                    border-top:5px solid #00ff66;
+                    "></div>
+
+
+                    <!-- GÓC DƯỚI TRÁI -->
+
+                    <div style="
+                    position:absolute;
+                    left:-3px;
+                    bottom:-3px;
+                    width:40px;
+                    height:40px;
+                    border-left:5px solid #00ff66;
+                    border-bottom:5px solid #00ff66;
+                    "></div>
+
+
+                    <!-- GÓC DƯỚI PHẢI -->
+
+                    <div style="
+                    position:absolute;
+                    right:-3px;
+                    bottom:-3px;
+                    width:40px;
+                    height:40px;
+                    border-right:5px solid #00ff66;
+                    border-bottom:5px solid #00ff66;
+                    "></div>
+
+
+                    <!-- DÒNG QUÉT -->
+
+                    <div id="documentScanLine"
+                         style="
+                        position:absolute;
+                        left:0;
+                        right:0;
+                        top:5%;
+                        height:3px;
+                        background:#00ff66;
+                        box-shadow:0 0 10px #00ff66;
+                        transition:top 1s linear;
+                        ">
+                    </div>
+                    </div>
+
+
+                    <!-- HƯỚNG DẪN -->
+
+                    <div style="
+                        position:absolute;
+                        left:50%;
+                        bottom:-45px;
+                        transform:translateX(-50%);
+                        white-space:nowrap;
+                        padding:7px 14px;
+                        background:#00ff66;
+                        color:#000;
+                        font-weight:bold;
+                        border-radius:5px;
+                        ">
+                        Đưa QR / MRZ vào khung
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- =====================================================
+             TRẠNG THÁI
+        ====================================================== -->
+
+        <div style="
+            padding:15px;
+            ">
+
+
+            <div id="documentScanStatus"
+                 style="
+                padding:12px;
+                background:#f3f4f6;
+                border-radius:8px;
+                font-weight:bold;
+                margin-bottom:10px;
+                ">
+                📷 Đang chuẩn bị camera...
+            </div>
+
+
+            <!-- =================================================
+                 QR / MRZ STATUS
+            ================================================== -->
+
+            <div style="
+                display:flex;
+                gap:10px;
+                flex-wrap:wrap;
+                margin-bottom:15px;
+                ">
+
+
+                <div id="documentQRStatus"
+                     style="
+                    padding:10px 15px;
+                    background:#e5e7eb;
+                    border-radius:8px;
+                    font-weight:bold;
+                    ">
+                    🔍 QR: Chưa nhận
+                </div>
+
+
+                <div id="documentMRZStatus"
+                     style="
+                    padding:10px 15px;
+                    background:#e5e7eb;
+                    border-radius:8px;
+                    font-weight:bold;
+                    ">
+                    🔍 MRZ: Chưa nhận
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 KẾT QUẢ
+            ================================================== -->
+
+            <div id="documentScanResult"
+                 style="
+                display:none;
+                border:2px solid #198754;
+                border-radius:10px;
+                padding:15px;
+                background:#f8fff9;
+                ">
+
+
+                <h3 style="
+                    margin-top:0;
+                    color:#198754;
+                    ">
+                    ✅ Thông tin giấy tờ
+                </h3>
+
+
+                <div style="
+                    display:grid;
+                    grid-template-columns:
+                    repeat(auto-fit,minmax(250px,1fr));
+                    gap:12px;
+                    ">
+
+
+                    <!-- LOẠI GIẤY TỜ -->
+
+                    <div>
+
+                        <label>
+                            Loại giấy tờ
+                        </label>
+
+                        <input type="text"
+                               id="txtDocumentType"
+                               style="width:100%;"
+                               readonly />
+
+                    </div>
+
+
+                    <!-- SỐ GIẤY TỜ -->
+
+                    <div>
+
+                        <label>
+                            Số giấy tờ
+                        </label>
+
+                        <input type="text"
+                               id="txtDocumentNumber"
+                               style="width:100%;"
+                               readonly />
+
+                    </div>
+
+
+                    <!-- HỌ TÊN -->
+
+                    <div>
+
+                        <label>
+                            Họ tên
+                        </label>
+
+                        <input type="text"
+                               id="txtFullName"
+                               style="width:100%;"
+                               readonly />
+
+                    </div>
+
+
+                    <!-- NGÀY SINH -->
+
+                    <div>
+
+                        <label>
+                            Ngày sinh
+                        </label>
+
+                        <input type="date"
+                               id="txtDateOfBirth"
+                               style="width:100%;"
+                               readonly />
+
+                    </div>
+
+
+                    <!-- GIỚI TÍNH -->
+
+                    <div>
+
+                        <label>
+                            Giới tính
+                        </label>
+
+                        <input type="text"
+                               id="txtGender"
+                               style="width:100%;"
+                               readonly />
+
+                    </div>
+
+
+                    <!-- QUỐC TỊCH -->
+
+                    <div>
+
+                        <label>
+                            Quốc tịch
+                        </label>
+
+                        <input type="text"
+                               id="txtNationality"
+                               style="width:100%;"
+                               readonly />
+
+                    </div>
+
+
+                    <!-- ĐỊA CHỈ -->
+
+                    <div style="grid-column:1/-1;">
+
+                        <label>
+                            Địa chỉ
+                        </label>
+
+                        <input type="text"
+                               id="txtAddress"
+                               style="width:100%;"
+                               readonly />
+
+                    </div>
+
+
+                    <!-- NGÀY CẤP -->
+
+                    <div>
+
+                        <label>
+                            Ngày cấp
+                        </label>
+
+                        <input type="date"
+                               id="txtIssueDate"
+                               style="width:100%;"
+                               readonly />
+
+                    </div>
+
+
+                    <!-- NGÀY HẾT HẠN -->
+
+                    <div>
+
+                        <label>
+                            Ngày hết hạn
+                        </label>
+
+                        <input type="date"
+                               id="txtExpiryDate"
+                               style="width:100%;"
+                               readonly />
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================================
+                     MRZ
+                ================================================== -->
+
+                <div style="
+                    margin-top:15px;
+                    ">
+
+                    <label>
+                        MRZ
+                    </label>
+
+                    <textarea id="txtMRZ"
+                              rows="4"
+                              style="
+                    width:100%;
+                    font-family:monospace;
+                    "
+                              readonly></textarea>
+
+                </div>
+
+
+                <!-- =================================================
+                     QR DATA
+                ================================================== -->
+
+                <div style="
+                    margin-top:15px;
+                    ">
+
+                    <label>
+                        QR Data
+                    </label>
+
+                    <textarea id="txtQRData"
+                              rows="5"
+                              style="
+                    width:100%;
+                    font-family:monospace;
+                    "
+                              readonly></textarea>
+
+                </div>
+
+
+                <!-- =================================================
+                     SAVE STATUS
+                ================================================== -->
+
+                <div id="saveDocumentStatus"
+                     style="
+                    margin-top:15px;
+                    font-weight:bold;
+                    ">
+                </div>
+
+            </div>
+
+
+            <!-- =====================================================
+                 NÚT DỪNG QUÉT
+            ====================================================== -->
+
+            <div style="
+                text-align:center;
+                margin-top:15px;
+                ">
+
+                <button type="button"
+                        id="btnStopDocumentScan"
+                        style="
+                    padding:10px 25px;
+                    border:0;
+                    border-radius:8px;
+                    background:#dc3545;
+                    color:white;
+                    cursor:pointer;
+                    font-size:16px;
+                    ">
+                    ⛔ Dừng quét
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =============================================================
+     CSS CHO DÒNG QUÉT
+============================================================= -->
+
+
+
+
+<!-- =============================================================
+     JAVASCRIPT LIBRARY
+============================================================= -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging-compat.js"></script>
+
+<script src="/js/app.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+
+<script src="/js/document-scan.js"></script>

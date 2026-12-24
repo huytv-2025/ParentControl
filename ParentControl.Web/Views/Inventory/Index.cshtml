@@ -1,0 +1,639 @@
+﻿@{
+    ViewData["Title"] = "Kiểm kê hàng hóa";
+}
+
+<div class="inventory-page">
+
+    <div class="inventory-header">
+        <div>
+            <h1>📦 Kiểm kê hàng hóa</h1>
+            <p>Kiểm kê hàng hóa theo kỳ và kho</p>
+        </div>
+    </div>
+
+
+    <!-- =========================================================
+         BỘ LỌC
+         ========================================================= -->
+
+    <div class="inventory-filter-card">
+
+        <div class="inventory-filter-item">
+            <label for="inventoryDatabase">
+                Data SMILE
+            </label>
+
+            <select id="inventoryDatabase">
+                <option value="">
+                    -- Chọn Database --
+                </option>
+            </select>
+        </div>
+
+
+        <div class="inventory-filter-item">
+
+            <label for="inventoryPeriod">
+                Kỳ
+            </label>
+
+            <select id="inventoryPeriod" disabled>
+                <option value="">
+                    -- Chọn kỳ --
+                </option>
+            </select>
+
+        </div>
+
+
+        <div class="inventory-filter-item">
+
+            <label for="inventoryWarehouse">
+                Kho
+            </label>
+
+            <select id="inventoryWarehouse" disabled>
+                <option value="">
+                    -- Chọn kho --
+                </option>
+            </select>
+
+        </div>
+
+
+        <div class="inventory-filter-action">
+
+            <button type="button"
+                    id="btnInventoryLoad"
+                    disabled>
+
+                Tải danh sách
+
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================================================
+         THÔNG TIN ĐANG CHỌN
+         ========================================================= -->
+
+    <div id="inventoryCurrentInfo"
+         class="inventory-current-info"
+         style="display:none;">
+
+        <span>
+            Database:
+            <strong id="inventoryCurrentDatabase"></strong>
+        </span>
+
+        <span>
+            Kỳ:
+            <strong id="inventoryCurrentPeriod"></strong>
+        </span>
+
+        <span>
+            Kho:
+            <strong id="inventoryCurrentWarehouse"></strong>
+        </span>
+
+    </div>
+
+
+    <!-- =========================================================
+         THỐNG KÊ
+         ========================================================= -->
+
+    <div class="inventory-summary">
+
+        <div class="inventory-summary-card">
+
+            <div class="inventory-summary-label">
+                Tổng mặt hàng
+            </div>
+
+            <div id="inventoryTotalItems"
+                 class="inventory-summary-value">
+
+                0
+
+            </div>
+
+        </div>
+
+
+        <div class="inventory-summary-card">
+
+            <div class="inventory-summary-label">
+                Tổng tồn sổ
+            </div>
+
+            <div id="inventoryTotalBook"
+                 class="inventory-summary-value">
+
+                0
+
+            </div>
+
+        </div>
+
+
+        <div class="inventory-summary-card">
+
+            <div class="inventory-summary-label">
+                Đã kiểm kê
+            </div>
+
+            <div id="inventoryCountedItems"
+                 class="inventory-summary-value">
+
+                0
+
+            </div>
+
+        </div>
+
+
+        <div class="inventory-summary-card">
+
+            <div class="inventory-summary-label">
+                Chênh lệch
+            </div>
+
+            <div id="inventoryDifference"
+                 class="inventory-summary-value">
+
+                0
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================================================
+         BẢNG HÀNG HÓA
+         ========================================================= -->
+
+    <div class="inventory-table-card">
+
+        <div class="inventory-table-header">
+
+            <div>
+
+                <h2>Danh sách hàng hóa</h2>
+
+                <span id="inventoryTableStatus">
+                    Chưa tải dữ liệu
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="inventory-table-wrapper">
+
+            <table class="inventory-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            #
+                        </th>
+
+                        <th>
+                            Kỳ
+                        </th>
+
+                        <th>
+                            Kho
+                        </th>
+
+                        <th>
+                            Mã hàng
+                        </th>
+
+                        <th>
+                            Tên hàng
+                        </th>
+
+                        <th>
+                            ĐVT
+                        </th>
+
+                        <th class="text-right">
+                            Tồn cuối
+                        </th>
+
+                        <th class="text-right">
+                            Số kiểm kê
+                        </th>
+
+                        <th class="text-right">
+                            Chênh lệch
+                        </th>
+
+                        <th>
+                            Trạng thái
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody id="inventoryTableBody">
+
+                    <tr>
+
+                        <td colspan="10"
+                            class="inventory-empty">
+
+                            Vui lòng chọn Kỳ và Kho.
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+@section Styles {
+
+    <style>
+
+        .inventory-page {
+            padding: 20px;
+        }
+
+        .inventory-header {
+            margin-bottom: 20px;
+        }
+
+        .inventory-header h1 {
+            margin: 0;
+            font-size: 26px;
+        }
+
+        .inventory-header p {
+            margin-top: 6px;
+            color: #777;
+        }
+
+
+        .inventory-filter-card {
+            display: grid;
+            grid-template-columns:
+                minmax(180px, 1fr)
+                minmax(160px, 180px)
+                minmax(160px, 180px)
+                auto;
+
+            gap: 15px;
+            align-items: end;
+
+            padding: 18px;
+
+            background: #fff;
+
+            border: 1px solid #e5e7eb;
+
+            border-radius: 10px;
+
+            margin-bottom: 15px;
+        }
+
+
+        .inventory-filter-item {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+
+        .inventory-filter-item label {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+
+        .inventory-filter-item select {
+
+            height: 40px;
+
+            padding: 0 10px;
+
+            border: 1px solid #d1d5db;
+
+            border-radius: 6px;
+
+            background: white;
+
+            font-size: 14px;
+
+        }
+
+
+        .inventory-filter-action button {
+
+            height: 40px;
+
+            padding: 0 18px;
+
+            border: none;
+
+            border-radius: 6px;
+
+            cursor: pointer;
+
+            background: #2563eb;
+
+            color: white;
+
+            font-weight: 600;
+
+        }
+
+
+        .inventory-filter-action button:disabled {
+
+            background: #9ca3af;
+
+            cursor: not-allowed;
+
+        }
+
+
+        .inventory-current-info {
+
+            display: flex;
+
+            gap: 25px;
+
+            padding: 12px 15px;
+
+            background: #f8fafc;
+
+            border: 1px solid #e5e7eb;
+
+            border-radius: 8px;
+
+            margin-bottom: 15px;
+
+            font-size: 14px;
+
+        }
+
+
+        .inventory-summary {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(4, 1fr);
+
+            gap: 15px;
+
+            margin-bottom: 15px;
+
+        }
+
+
+        .inventory-summary-card {
+
+            background: white;
+
+            border: 1px solid #e5e7eb;
+
+            border-radius: 10px;
+
+            padding: 15px;
+
+        }
+
+
+        .inventory-summary-label {
+
+            font-size: 13px;
+
+            color: #6b7280;
+
+        }
+
+
+        .inventory-summary-value {
+
+            margin-top: 6px;
+
+            font-size: 24px;
+
+            font-weight: 700;
+
+        }
+
+
+        .inventory-table-card {
+
+            background: white;
+
+            border: 1px solid #e5e7eb;
+
+            border-radius: 10px;
+
+            overflow: hidden;
+
+        }
+
+
+        .inventory-table-header {
+
+            padding: 15px 18px;
+
+            border-bottom: 1px solid #e5e7eb;
+
+        }
+
+
+        .inventory-table-header h2 {
+
+            margin: 0;
+
+            font-size: 18px;
+
+        }
+
+
+        #inventoryTableStatus {
+
+            display: block;
+
+            margin-top: 4px;
+
+            color: #6b7280;
+
+            font-size: 13px;
+
+        }
+
+
+        .inventory-table-wrapper {
+
+            overflow-x: auto;
+
+        }
+
+
+        .inventory-table {
+
+            width: 100%;
+
+            border-collapse: collapse;
+
+            min-width: 1100px;
+
+        }
+
+
+        .inventory-table th {
+
+            background: #f8fafc;
+
+            font-size: 13px;
+
+            font-weight: 600;
+
+            padding: 11px 10px;
+
+            border-bottom: 1px solid #e5e7eb;
+
+            white-space: nowrap;
+
+            text-align: left;
+
+        }
+
+
+        .inventory-table td {
+
+            padding: 10px;
+
+            border-bottom: 1px solid #f0f0f0;
+
+            font-size: 14px;
+
+        }
+
+
+        .inventory-table tbody tr:hover {
+
+            background: #f8fafc;
+
+        }
+
+
+        .text-right {
+
+            text-align: right !important;
+
+        }
+
+
+        .inventory-empty {
+
+            text-align: center !important;
+
+            padding: 40px !important;
+
+            color: #777;
+
+        }
+
+
+        .inventory-status {
+
+            display: inline-block;
+
+            padding: 4px 8px;
+
+            border-radius: 5px;
+
+            font-size: 12px;
+
+        }
+
+
+        .inventory-status-chua {
+
+            background: #f3f4f6;
+
+            color: #6b7280;
+
+        }
+
+
+        .inventory-status-ok {
+
+            background: #dcfce7;
+
+            color: #166534;
+
+        }
+
+
+        .inventory-status-diff {
+
+            background: #fee2e2;
+
+            color: #991b1b;
+
+        }
+
+
+        @@media (max-width: 900px) {
+
+            .inventory-filter-card {
+
+                grid-template-columns: 1fr;
+
+            }
+
+            .inventory-summary {
+
+                grid-template-columns: repeat(2, 1fr);
+
+            }
+
+            .inventory-current-info {
+
+                flex-direction: column;
+
+                gap: 8px;
+
+            }
+
+        }
+
+    </style>
+
+}
+
+
+@section Scripts {
+
+    <script src="~/js/inventory.js"></script>
+
+}

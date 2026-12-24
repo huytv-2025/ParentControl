@@ -1,0 +1,6374 @@
+﻿@{
+    ViewData["Title"] = "Quản lý tài sản QR";
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width,
+    initial-scale=1,
+    maximum-scale=1" />
+
+    <title>Quản lý tài sản QR</title>
+
+    <!-- SignalR -->
+    <script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@8.0.7/dist/browser/signalr.min.js"></script>
+
+    <!-- QRCode -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+
+    <!-- App scripts -->
+    <script src="~/js/assetqr-liquidation.js"></script>
+    <script src="~/js/inventory-liquidation.js"></script>
+
+    <style>
+
+            * {
+                box-sizing: border-box;
+            }
+
+            html {
+                scroll-behavior: smooth;
+            }
+
+            body {
+                margin: 0;
+                padding: 0;
+                font-family: Arial, Helvetica, sans-serif;
+                background: #f3f6fa;
+                color: #1f2937;
+            }
+
+
+            /* =========================================================
+                                   PAGE
+                                   ========================================================= */
+
+            .asset-page {
+                max-width: 1180px;
+                margin: 0 auto;
+                padding: 25px 18px 50px;
+            }
+
+
+            /* =========================================================
+                                   HEADER
+                                   ========================================================= */
+
+            .asset-header {
+                background: linear-gradient( 135deg, #047857, #059669 );
+                color: white;
+                padding: 28px 30px;
+                border-radius: 18px;
+                margin-bottom: 18px;
+                box-shadow: 0 8px 25px rgba(0, 0, 0, .12);
+            }
+
+            .asset-header-top {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 20px;
+            }
+
+            .asset-header h1 {
+                margin: 0 0 7px;
+                font-size: 28px;
+            }
+
+            .asset-header p {
+                margin: 0;
+                opacity: .92;
+                line-height: 1.5;
+            }
+
+            .company-info {
+                text-align: right;
+                min-width: 220px;
+            }
+
+            .company-name {
+                font-size: 18px;
+                font-weight: bold;
+            }
+
+            .company-description {
+                margin-top: 5px;
+                font-size: 13px;
+                opacity: .9;
+            }
+
+
+            /* =========================================================
+                                   TAB MENU
+                                   ========================================================= */
+
+            .asset-tabs {
+                display: flex;
+                gap: 5px;
+                background: white;
+                padding: 7px;
+                border-radius: 14px;
+                box-shadow: 0 5px 18px rgba(0, 0, 0, .07);
+                margin-bottom: 20px;
+                overflow: visible;
+                overflow: visible;
+                position: sticky;
+                top: 10px;
+                z-index: 50;
+            }
+
+            .asset-tab {
+                flex: 1;
+                min-width: 145px;
+                border: none;
+                background: transparent;
+                color: #4b5563;
+                padding: 12px 15px;
+                border-radius: 10px;
+                font-size: 15px;
+                font-weight: 600;
+                cursor: pointer;
+                white-space: nowrap;
+                transition: .2s;
+            }
+
+                .asset-tab:hover {
+                    background: #f0fdf4;
+                    color: #047857;
+                }
+
+                .asset-tab.active {
+                    background: #059669;
+                    color: white;
+                    box-shadow: 0 3px 10px rgba(5, 150, 105, .25);
+                }
+
+
+            /* =========================================================
+                                   TAB CONTENT
+                                   ========================================================= */
+
+            .asset-tab-content {
+                display: none;
+            }
+
+                .asset-tab-content.active {
+                    display: block;
+                }
+
+
+            /* =========================================================
+                                   CARD
+                                   ========================================================= */
+
+            .card {
+                background: white;
+                border-radius: 16px;
+                padding: 22px;
+                margin-bottom: 18px;
+                box-shadow: 0 5px 20px rgba(0, 0, 0, .06);
+            }
+
+            .card-title {
+                font-size: 19px;
+                font-weight: bold;
+                margin-bottom: 15px;
+                color: #111827;
+            }
+
+            .card-subtitle {
+                color: #6b7280;
+                font-size: 14px;
+                line-height: 1.6;
+                margin-top: -7px;
+                margin-bottom: 18px;
+            }
+
+
+            /* =========================================================
+                                   OVERVIEW
+                                   ========================================================= */
+
+            .overview-grid {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 15px;
+                margin-bottom: 18px;
+            }
+
+            .overview-card {
+                background: white;
+                border-radius: 15px;
+                padding: 20px;
+                box-shadow: 0 5px 18px rgba(0, 0, 0, .06);
+                border: 1px solid #eef2f7;
+            }
+
+            .overview-icon {
+                font-size: 27px;
+                margin-bottom: 12px;
+            }
+
+            .overview-label {
+                color: #6b7280;
+                font-size: 13px;
+                margin-bottom: 5px;
+            }
+
+            .overview-value {
+                font-size: 19px;
+                font-weight: bold;
+                word-break: break-word;
+            }
+
+            .welcome-panel {
+                background: linear-gradient( 135deg, #ecfdf5, #f0fdf4 );
+                border: 1px solid #a7f3d0;
+                border-radius: 15px;
+                padding: 22px;
+            }
+
+                .welcome-panel h2 {
+                    margin: 0 0 8px;
+                    color: #047857;
+                    font-size: 21px;
+                }
+
+                .welcome-panel p {
+                    margin: 0;
+                    line-height: 1.7;
+                    color: #374151;
+                }
+
+
+            /* =========================================================
+                                   CURRENT DATA
+                                   ========================================================= */
+
+            .current-data {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                padding: 16px;
+                background: #ecfdf5;
+                border: 1px solid #a7f3d0;
+                border-radius: 12px;
+            }
+
+            .current-icon {
+                font-size: 28px;
+            }
+
+            .current-label {
+                color: #047857;
+                font-size: 13px;
+            }
+
+            .current-name {
+                font-size: 19px;
+                font-weight: bold;
+                margin-top: 3px;
+                word-break: break-word;
+            }
+
+
+            /* =========================================================
+                                   FORM
+                                   ========================================================= */
+
+            .form-group {
+                margin-bottom: 16px;
+            }
+
+                .form-group label {
+                    display: block;
+                    font-weight: bold;
+                    margin-bottom: 7px;
+                }
+
+            .form-control {
+                width: 100%;
+                min-height: 46px;
+                padding: 10px 13px;
+                border: 1px solid #d1d5db;
+                border-radius: 10px;
+                background: white;
+                font-size: 16px;
+                outline: none;
+            }
+
+                .form-control:focus {
+                    border-color: #059669;
+                    box-shadow: 0 0 0 3px rgba(5, 150, 105, .12);
+                }
+
+
+            /* =========================================================
+                                   BUTTON
+                                   ========================================================= */
+
+            .button-row {
+                display: flex;
+                gap: 10px;
+                flex-wrap: wrap;
+            }
+
+            .btn {
+                border: none;
+                border-radius: 10px;
+                padding: 12px 18px;
+                font-size: 15px;
+                cursor: pointer;
+                transition: .2s;
+            }
+
+                .btn:hover {
+                    transform: translateY(-1px);
+                }
+
+                .btn:disabled {
+                    opacity: .65;
+                    cursor: not-allowed;
+                    transform: none;
+                }
+
+            .btn-primary {
+                background: #059669;
+                color: white;
+            }
+
+            .btn-secondary {
+                background: #e5e7eb;
+                color: #111827;
+            }
+
+            .btn-danger {
+                background: #dc2626;
+                color: white;
+            }
+
+            .btn-success {
+                background: #16a34a;
+                color: white;
+            }
+
+
+            /* =========================================================
+                                   STATUS
+                                   ========================================================= */
+
+            .status {
+                display: none;
+                margin-top: 15px;
+                padding: 13px 15px;
+                border-radius: 10px;
+                line-height: 1.5;
+            }
+
+                .status.success {
+                    display: block;
+                    background: #dcfce7;
+                    color: #166534;
+                }
+
+                .status.error {
+                    display: block;
+                    background: #fee2e2;
+                    color: #991b1b;
+                }
+
+                .status.info {
+                    display: block;
+                    background: #dbeafe;
+                    color: #1e40af;
+                }
+
+
+            /* =========================================================
+                                   SAVED DATA
+                                   ========================================================= */
+
+            .saved-list {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .saved-item {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                padding: 14px 15px;
+                border: 1px solid #e5e7eb;
+                border-radius: 12px;
+                background: #f9fafb;
+            }
+
+            .saved-item-main {
+                min-width: 0;
+            }
+
+            .saved-item-name {
+                font-weight: bold;
+                word-break: break-word;
+            }
+
+            .saved-item-time {
+                margin-top: 4px;
+                color: #6b7280;
+                font-size: 13px;
+            }
+
+            .saved-item-actions {
+                display: flex;
+                gap: 7px;
+                flex-shrink: 0;
+            }
+
+            .small-btn {
+                border: none;
+                border-radius: 8px;
+                padding: 8px 11px;
+                cursor: pointer;
+                font-size: 14px;
+            }
+
+            .btn-use {
+                background: #dbeafe;
+                color: #1d4ed8;
+            }
+
+            .btn-delete {
+                background: #fee2e2;
+                color: #b91c1c;
+            }
+
+            .empty {
+                padding: 18px;
+                text-align: center;
+                color: #6b7280;
+                border: 1px dashed #d1d5db;
+                border-radius: 12px;
+            }
+
+            .next-section {
+                display: none;
+                margin-top: 20px;
+            }
+
+
+            /* =========================================================
+                                   PHONE QR
+                                   ========================================================= */
+
+            .phone-scan-button {
+                background: #2563eb;
+                color: white;
+                border: none;
+                border-radius: 10px;
+                padding: 13px 18px;
+                font-size: 16px;
+                cursor: pointer;
+            }
+
+                .phone-scan-button:hover {
+                    background: #1d4ed8;
+                }
+
+            .phone-scan-panel {
+                display: none;
+                margin-top: 18px;
+                padding: 20px;
+                border: 1px solid #d1d5db;
+                border-radius: 14px;
+                background: #f9fafb;
+            }
+
+            .phone-scan-qr {
+                margin-top: 18px;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                min-height: 250px;
+            }
+
+            .phone-scan-url {
+                margin-top: 15px;
+                word-break: break-all;
+                font-size: 14px;
+                color: #374151;
+                background: white;
+                padding: 12px;
+                border-radius: 8px;
+                border: 1px solid #e5e7eb;
+            }
+
+            .phone-scan-session {
+                margin-top: 10px;
+                font-size: 13px;
+                color: #6b7280;
+                word-break: break-all;
+            }
+
+
+            /* =========================================================
+                                   SCAN INFORMATION
+                                   ========================================================= */
+
+            .scan-flow {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 15px;
+                margin-bottom: 18px;
+            }
+
+            .scan-step {
+                background: #f8fafc;
+                border: 1px solid #e5e7eb;
+                border-radius: 14px;
+                padding: 18px;
+            }
+
+            .scan-step-number {
+                width: 34px;
+                height: 34px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 50%;
+                background: #059669;
+                color: white;
+                font-weight: bold;
+                margin-bottom: 10px;
+            }
+
+            .scan-step-title {
+                font-weight: bold;
+                margin-bottom: 6px;
+            }
+
+            .scan-step-text {
+                color: #6b7280;
+                font-size: 14px;
+                line-height: 1.6;
+            }
+
+
+            /* =========================================================
+                                   PLACEHOLDER
+                                   ========================================================= */
+
+            .module-placeholder {
+                text-align: center;
+                padding: 55px 25px;
+                background: white;
+                border-radius: 16px;
+                box-shadow: 0 5px 20px rgba(0, 0, 0, .06);
+            }
+
+            .module-placeholder-icon {
+                font-size: 52px;
+                margin-bottom: 15px;
+            }
+
+            .module-placeholder h2 {
+                margin: 0 0 10px;
+                font-size: 22px;
+            }
+
+            .module-placeholder p {
+                margin: 0 auto;
+                max-width: 600px;
+                color: #6b7280;
+                line-height: 1.7;
+            }
+
+            .module-badge {
+                display: inline-block;
+                margin-top: 18px;
+                padding: 7px 13px;
+                border-radius: 20px;
+                background: #fef3c7;
+                color: #92400e;
+                font-size: 13px;
+                font-weight: bold;
+            }
+
+
+            /* =========================================================
+                                   CONTACT
+                                   ========================================================= */
+
+            .contact-grid {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 15px;
+            }
+
+
+            /* =========================================================
+                                   RESPONSIVE
+                                   ========================================================= */
+
+            @@media (max-width: 900px) {
+
+                .overview-grid {
+                    grid-template-columns: 1fr;
+                }
+
+                .scan-flow {
+                    grid-template-columns: 1fr;
+                }
+
+                .contact-grid {
+                    grid-template-columns: 1fr;
+                }
+            }
+
+
+            @@media (max-width: 800px) {
+
+                .asset-header-top {
+                    flex-direction: column;
+                    align-items: flex-start;
+                }
+
+                .company-info {
+                    text-align: left;
+                }
+
+                .asset-tabs {
+                    position: static;
+                }
+
+                .asset-tab {
+                    min-width: 130px;
+                }
+            }
+
+
+            @@media (max-width: 600px) {
+
+                .asset-page {
+                    padding: 12px 10px 30px;
+                }
+
+                .asset-header {
+                    padding: 20px;
+                }
+
+                    .asset-header h1 {
+                        font-size: 23px;
+                    }
+
+                .card {
+                    padding: 17px;
+                }
+
+                .saved-item {
+                    align-items: flex-start;
+                    flex-direction: column;
+                }
+
+                .saved-item-actions {
+                    width: 100%;
+                }
+
+                .small-btn {
+                    flex: 1;
+                }
+
+                .button-row .btn {
+                    width: 100%;
+                }
+
+                .phone-scan-button {
+                    width: 100%;
+                }
+            }
+
+            .qr-batch-toolbar {
+                display: flex;
+                align-items: flex-end;
+                gap: 12px;
+                flex-wrap: wrap;
+                margin-bottom: 16px;
+            }
+
+            .qr-batch-field {
+                min-width: 180px;
+            }
+
+                .qr-batch-field label {
+                    display: block;
+                    margin-bottom: 5px;
+                    font-weight: 600;
+                }
+
+            .qr-batch-search {
+                min-width: 280px;
+                flex: 1;
+            }
+
+            .qr-batch-actions {
+                display: flex;
+                gap: 8px;
+                align-items: center;
+            }
+            /* =========================================================
+   TAB DROPDOWN (Thanh lý)
+   ========================================================= */
+
+.asset-tab-dropdown {
+    position: relative;
+    flex: 1;
+    min-width: 145px;
+}
+
+.asset-tab-dropdown > .asset-tab {
+    width: 100%;
+}
+
+.asset-tab-submenu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    min-width: 180px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .15);
+    padding: 6px;
+    z-index: 100;
+    border: 1px solid #e5e7eb;
+}
+
+.asset-tab-dropdown.open .asset-tab-submenu {
+    display: block;
+}
+
+.asset-tab-subitem {
+    display: block;
+    width: 100%;
+    border: none;
+    background: transparent;
+    text-align: left;
+    padding: 11px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #374151;
+    cursor: pointer;
+    transition: .15s;
+}
+
+.asset-tab-subitem:hover {
+    background: #ecfdf5;
+    color: #047857;
+}
+
+.asset-tab-subitem.active {
+    background: #d1fae5;
+    color: #047857;
+}
+
+@@media (max-width: 800px) {
+    .asset-tab-dropdown {
+        min-width: 130px;
+    }
+}
+            /* Trạng thái kiểm kê Hàng hóa */
+            .inv-status {
+                display: inline-block;
+                padding: 4px 10px;
+                border-radius: 20px;
+                font-size: 12px;
+                font-weight: 600;
+            }
+
+                .inv-status.status-pending {
+                    background: #fef3c7;
+                    color: #92400e;
+                }
+
+                .inv-status.status-ok {
+                    background: #dcfce7;
+                    color: #166534;
+                }
+
+                .inv-status.status-diff {
+                    background: #fee2e2;
+                    color: #991b1b;
+                }
+
+            /* Input số kiểm kê gọn */
+            .inv-counted {
+                width: 100px !important;
+                text-align: right;
+                padding: 6px 8px;
+                border-radius: 8px;
+                border: 1px solid #d1d5db;
+            }
+
+                .inv-counted:focus {
+                    border-color: #059669;
+                    outline: none;
+                    box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.12);
+                }
+    </style>
+
+</head>
+
+
+<body>
+
+    <div class="asset-page">
+
+
+        <!-- =========================================================
+         HEADER
+         ========================================================= -->
+
+        <div class="asset-header">
+
+            <div class="asset-header-top">
+
+                <div>
+
+                    <h1>
+                        📦 Quản lý tài sản
+                    </h1>
+
+                    <p>
+                        Quản lý, tra cứu và kiểm kê tài sản bằng mã QR
+                    </p>
+
+                </div>
+
+
+                <div class="company-info">
+
+                    <div class="company-name">
+                        Công ty / Đơn vị
+                    </div>
+
+                    <div class="company-description">
+                        Hệ thống quản lý tài sản
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- =========================================================
+         TAB MENU
+         ========================================================= -->
+
+        <div class="asset-tabs">
+
+            <button type="button"
+                    class="asset-tab active"
+                    data-tab="overview">
+                🏠 Tổng quan
+            </button>
+
+            <button type="button"
+                    class="asset-tab"
+                    data-tab="database">
+                🗄️ Kết nối Data
+            </button>
+
+            <button type="button"
+                    class="asset-tab"
+                    data-tab="scan">
+                📱 Quét tài sản
+            </button>
+
+            <div class="asset-tab-dropdown">
+    <button type="button"
+            class="asset-tab"
+            data-tab="liquidation"
+            id="btnTabLiquidation">
+        📋 Thanh lý ▾
+    </button>
+    <div class="asset-tab-submenu" id="liquidationSubmenu">
+        <button type="button"
+                class="asset-tab-subitem"
+                data-liquidation-type="asset">
+            📦 TSCĐ
+        </button>
+        <button type="button"
+                class="asset-tab-subitem"
+                data-liquidation-type="product">
+            📦 Hàng hóa
+        </button>
+    </div>
+</div>
+            <!-- =========================================================
+     THANH LÝ - HÀNG HÓA
+     CODE RIÊNG, KHÔNG DÙNG CHUNG CODE TSCĐ
+     ========================================================= -->
+
+            
+            <button type="button"
+                    class="asset-tab"
+                    data-tab="qrcode">
+                🏷️ Tạo mã QR
+            </button>
+
+            <button type="button"
+                    class="asset-tab"
+                    data-tab="contact">
+                ☎️ Liên hệ
+            </button>
+
+        </div>
+
+
+        <!-- =========================================================
+         TAB 1
+         TỔNG QUAN
+         ========================================================= -->
+
+        <div id="tab-overview"
+             class="asset-tab-content active">
+
+
+            <div class="overview-grid">
+
+
+                <div class="overview-card">
+
+                    <div class="overview-icon">
+                        🗄️
+                    </div>
+
+                    <div class="overview-label">
+                        Data đang sử dụng
+                    </div>
+
+                    <div id="overviewDatabase"
+                         class="overview-value">
+
+                        Chưa chọn
+
+                    </div>
+
+                </div>
+
+
+                <div class="overview-card">
+
+                    <div class="overview-icon">
+                        📱
+                    </div>
+
+                    <div class="overview-label">
+                        Phương thức tra cứu
+                    </div>
+
+                    <div class="overview-value">
+                        QR / Mã tài sản
+                    </div>
+
+                </div>
+
+
+                <div class="overview-card">
+
+                    <div class="overview-icon">
+                        🟢
+                    </div>
+
+                    <div class="overview-label">
+                        Hệ thống
+                    </div>
+
+                    <div class="overview-value">
+                        Sẵn sàng
+                    </div>
+
+                </div>
+
+
+            </div>
+
+
+            <div class="welcome-panel">
+
+                <h2>
+                    Quản lý tài sản QR
+                </h2>
+
+                <p>
+                    Hệ thống cho phép kết nối Data SMILE,
+                    tra cứu tài sản theo AssetItemCode
+                    và sử dụng điện thoại để quét QR.
+                    Kết quả từ điện thoại sẽ được chuyển
+                    về máy tính thông qua SignalR.
+                </p>
+
+            </div>
+
+
+            <div class="card"
+                 style="margin-top:18px;">
+
+                <div class="card-title">
+                    Data đang sử dụng
+                </div>
+
+                <div class="current-data">
+
+                    <div class="current-icon">
+                        🗄️
+                    </div>
+
+                    <div>
+
+                        <div class="current-label">
+                            Nguồn dữ liệu hiện tại
+                        </div>
+
+                        <div id="currentDatabase"
+                             class="current-name">
+
+                            Chưa chọn
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="card">
+
+                <div class="card-title">
+                    Quy trình sử dụng
+                </div>
+
+                <div class="scan-flow">
+
+
+                    <div class="scan-step">
+
+                        <div class="scan-step-number">
+                            1
+                        </div>
+
+                        <div class="scan-step-title">
+                            Kết nối Data
+                        </div>
+
+                        <div class="scan-step-text">
+                            Chọn Data SMILE và kiểm tra
+                            kết nối trước khi tra cứu.
+                        </div>
+
+                    </div>
+
+
+                    <div class="scan-step">
+
+                        <div class="scan-step-number">
+                            2
+                        </div>
+
+                        <div class="scan-step-title">
+                            Quét tài sản
+                        </div>
+
+                        <div class="scan-step-text">
+                            Máy tính tạo QR phiên quét.
+                            Điện thoại quét QR này để mở camera.
+                        </div>
+
+                    </div>
+
+
+                    <div class="scan-step">
+
+                        <div class="scan-step-number">
+                            3
+                        </div>
+
+                        <div class="scan-step-title">
+                            Tra cứu
+                        </div>
+
+                        <div class="scan-step-text">
+                            Mã tài sản nhận được sẽ tự động
+                            được tra cứu trên Data SMILE.
+                        </div>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- =========================================================
+         TAB 2
+         KẾT NỐI DATA
+         ========================================================= -->
+
+        <div id="tab-database"
+             class="asset-tab-content">
+
+
+            <div class="card">
+
+                <div class="card-title">
+                    Kết nối Data SMILE
+                </div>
+
+                <div class="card-subtitle">
+                    Chọn hoặc nhập Data SMILE dùng để
+                    tra cứu thông tin tài sản.
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="savedDatabase">
+                        Data đã lưu
+                    </label>
+
+                    <select id="savedDatabase"
+                            class="form-control">
+
+                        <option value="">
+                            -- Chọn Data đã lưu --
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="databaseName">
+                        Tên Data
+                    </label>
+
+                    <input id="databaseName"
+                           class="form-control"
+                           type="text"
+                           autocomplete="off"
+                           placeholder="Ví dụ: SMILE_BO" />
+
+                </div>
+
+
+                <div class="button-row">
+
+                    <button type="button"
+                            id="btnTest"
+                            class="btn btn-primary"
+                            onclick="testDatabase()">
+
+                        🔌 Kiểm tra kết nối
+
+                    </button>
+
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            onclick="clearInput()">
+
+                        Xóa
+
+                    </button>
+
+                </div>
+
+
+                <div id="status"
+                     class="status">
+                </div>
+
+            </div>
+
+
+            <div class="card">
+
+                <div class="card-title">
+                    Lưu Data
+                </div>
+
+                <div class="card-subtitle">
+                    Lưu Data để sử dụng nhanh trong những lần
+                    truy cập sau.
+                </div>
+
+
+                <div class="button-row">
+
+                    <button type="button"
+                            class="btn btn-primary"
+                            onclick="saveDatabase()">
+
+                        💾 Lưu Data này
+
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <div class="card">
+
+                <div class="card-title">
+                    Danh sách Data đã lưu
+                </div>
+
+                <div id="savedList"
+                     class="saved-list">
+                </div>
+
+            </div>
+
+
+            <div id="nextSection"
+                 class="card next-section">
+
+                <div class="card-title">
+                    Data đã sẵn sàng
+                </div>
+
+                <div class="current-data">
+
+                    <div class="current-icon">
+                        🟢
+                    </div>
+
+                    <div>
+
+                        <div class="current-label">
+                            Data dùng cho hệ thống QR
+                        </div>
+
+                        <div id="selectedDatabase"
+                             class="current-name">
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- =========================================================
+     TAB 3
+     QUÉT TÀI SẢN
+     ========================================================= -->
+
+        <div id="tab-scan"
+             class="asset-tab-content">
+
+            <!-- =====================================================
+         PHONE QR
+         ===================================================== -->
+
+            <div class="card">
+
+                <div class="card-title">
+                    📱 Quét tài sản bằng điện thoại
+                </div>
+
+                <div class="card-subtitle">
+                    Máy tính tạo một phiên quét.
+                    Dùng điện thoại quét mã QR bên dưới
+                    để mở camera trên điện thoại.
+                </div>
+
+                <button type="button"
+                        id="btnStartPhoneScan"
+                        class="phone-scan-button">
+
+                    📱 Quét QR bằng điện thoại
+
+                </button>
+
+                <div id="phoneScanPanel"
+                     class="phone-scan-panel">
+
+                    <h3>
+                        Quét QR bằng điện thoại
+                    </h3>
+
+                    <div id="phoneScanStatus"
+                         class="status info"
+                         style="display:block;">
+
+                        Chưa bắt đầu quét.
+
+                    </div>
+
+                    <div id="phoneScanQr"
+                         class="phone-scan-qr">
+                    </div>
+
+                    <div id="phoneScanUrl"
+                         class="phone-scan-url">
+                    </div>
+
+                    <div id="phoneScanSession"
+                         class="phone-scan-session">
+                    </div>
+
+                    <button type="button"
+                            id="btnCancelPhoneScan"
+                            class="btn btn-secondary"
+                            style="margin-top:15px;">
+
+                        Hủy quét
+
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- =====================================================
+         MANUAL LOOKUP
+         ===================================================== -->
+
+            <div class="card">
+
+                <div class="card-title">
+                    🔎 Tra cứu tài sản
+                </div>
+
+                <div class="card-subtitle">
+                    Có thể nhập AssetItemCode trực tiếp hoặc
+                    để hệ thống tự điền mã nhận được từ QR
+                    điện thoại.
+                </div>
+
+                <div class="form-group">
+
+                    <label for="assetItemCode">
+                        AssetItemCode
+                    </label>
+
+                    <input id="assetItemCode"
+                           class="form-control"
+                           type="text"
+                           autocomplete="off"
+                           placeholder="Ví dụ: 60110059-2" />
+
+                </div>
+
+                <div class="button-row">
+
+                    <button type="button"
+                            id="btnLookupAsset"
+                            class="btn btn-primary"
+                            onclick="lookupAsset()">
+
+                        🔎 Tra cứu tài sản
+
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            onclick="clearAssetResult()">
+
+                        Xóa kết quả
+
+                    </button>
+
+                </div>
+
+                <div id="assetLookupStatus"
+                     class="status">
+                </div>
+
+            </div>
+
+
+            <!-- =====================================================
+         RESULT
+         ===================================================== -->
+
+            <div id="assetResult"
+                 style="display:none;">
+
+                <div class="card">
+
+                    <div class="card-title">
+                        📋 Thông tin tài sản
+                    </div>
+
+                    <div id="assetInfo">
+                    </div>
+
+                </div>
+
+                <div class="card">
+
+                    <div class="card-title">
+                        📊 Phân bổ / khấu hao
+                    </div>
+
+                    <div id="depreciationInfo">
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- =========================================================
+     TAB 4
+     TẠO MÃ QR
+
+     LƯU Ý:
+     tab-qrcode là SIBLING của tab-scan.
+     KHÔNG được đặt bên trong tab-scan.
+     ========================================================= -->
+
+        <div id="tab-qrcode"
+             class="asset-tab-content">
+
+
+            <!-- =====================================================
+         1. THÔNG TIN ĐỐI TƯỢNG (sau khi tìm)
+         ===================================================== -->
+
+            <div id="qrFindStatus"
+                 style="
+                margin-top:12px;
+                padding:10px;
+                display:none;
+                ">
+            </div>
+
+
+            <div class="card"
+                 id="qrObjectInfoCard"
+                 style="display:none;">
+
+                <div class="card-title">
+                    Thông tin đối tượng
+                </div>
+
+                <div style="
+                    display:grid;
+                    grid-template-columns:repeat(2,minmax(0,1fr));
+                    gap:10px;
+                    margin-top:15px;
+                    ">
+
+                    <div>
+                        <strong>Mã</strong>
+                        <div id="qrInfoCode">-</div>
+                    </div>
+
+                    <div>
+                        <strong>Tên</strong>
+                        <div id="qrInfoName">-</div>
+                    </div>
+
+                    <div>
+                        <strong>Serial</strong>
+                        <div id="qrInfoSerial">-</div>
+                    </div>
+
+                    <div>
+                        <strong>Phân loại</strong>
+                        <div id="qrInfoClass">-</div>
+                    </div>
+
+                    <div>
+                        <strong>Đơn vị</strong>
+                        <div id="qrInfoDepartment">-</div>
+                    </div>
+
+                    <div>
+                        <strong>Vị trí</strong>
+                        <div id="qrInfoLocation">-</div>
+                    </div>
+
+                    <div>
+                        <strong>Trạng thái</strong>
+                        <div id="qrInfoStatus">-</div>
+                    </div>
+
+                    <div>
+                        <strong>QR</strong>
+                        <div id="qrInfoQrStatus">-</div>
+                    </div>
+
+                </div>
+
+                <div class="button-row"
+                     style="margin-top:18px;">
+
+                    <button type="button"
+                            id="btnCreateQr"
+                            class="btn btn-primary"
+                            style="display:none;">
+                        🏷️ Tạo mã QR
+                    </button>
+
+                    <button type="button"
+                            id="btnClearQr"
+                            class="btn btn-secondary">
+                        Xóa
+                    </button>
+
+                    <button type="button"
+                            id="btnPrintQr"
+                            class="btn btn-secondary"
+                            style="display:none;">
+                        🖨️ In mã QR
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- =====================================================
+         QR ĐÃ TẠO (xem / in)
+         ===================================================== -->
+
+            <div class="card"
+                 id="qrResultCard"
+                 style="display:none;">
+
+                <div class="card-title">
+                    Mã QR đã tạo
+                </div>
+
+                <div style="text-align:center;">
+
+                    <div id="generatedQrCode"
+                         style="
+                        display:inline-flex;
+                        justify-content:center;
+                        align-items:center;
+                        padding:20px;
+                        background:white;
+                        border:1px solid #e5e7eb;
+                        border-radius:14px;
+                        ">
+                    </div>
+
+                </div>
+
+
+                <div style="
+                    margin-top:20px;
+                    padding:15px;
+                    background:#f9fafb;
+                    border:1px solid #e5e7eb;
+                    border-radius:10px;
+                    ">
+
+                    <div style="
+                        color:#6b7280;
+                        font-size:13px;
+                        ">
+                        Loại
+                    </div>
+
+                    <div id="generatedQrType"
+                         style="
+                        font-weight:bold;
+                        margin-top:4px;
+                        ">
+                    </div>
+
+
+                    <div style="
+                        color:#6b7280;
+                        font-size:13px;
+                        margin-top:12px;
+                        ">
+                        Mã
+                    </div>
+
+                    <div id="generatedQrCodeText"
+                         style="
+                        font-weight:bold;
+                        font-size:18px;
+                        margin-top:4px;
+                        word-break:break-all;
+                        ">
+                    </div>
+
+
+                    <div style="
+                        color:#6b7280;
+                        font-size:13px;
+                        margin-top:12px;
+                        ">
+                        Tên
+                    </div>
+
+                    <div id="generatedQrName"
+                         style="
+                        font-weight:bold;
+                        margin-top:4px;
+                        word-break:break-word;
+                        ">
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- =====================================================
+         2. TẠO QR HÀNG LOẠT
+         ===================================================== -->
+
+            <div class="qr-batch-toolbar">
+
+                <div class="qr-batch-field">
+                    <label for="qrBatchObjectType">Loại đối tượng</label>
+                    <select id="qrBatchObjectType" class="form-select">
+                        <option value="asset">Tài sản</option>
+                        <option value="product">Hàng hóa</option>
+                    </select>
+                </div>
+
+                <div class="qr-batch-field qr-batch-search">
+                    <label for="qrBatchSearch">Tìm kiếm</label>
+                    <input type="text"
+                           id="qrBatchSearch"
+                           class="form-control"
+                           placeholder="Nhập mã hoặc tên đối tượng..." />
+                </div>
+
+                <div class="qr-batch-actions">
+                    <button type="button"
+                            id="btnQrBatchLoad"
+                            class="btn btn-primary">
+                        📋 Tải danh sách
+                    </button>
+
+                   
+
+                    <button type="button"
+                            id="btnQrBatchCreateAll"
+                            class="btn btn-success">
+                        ⚡ Tạo QR hàng loạt
+                    </button>
+                </div>
+
+            </div>
+
+
+            <!-- =====================================================
+         THỐNG KÊ QR
+         ===================================================== -->
+
+            <div class="overview-grid"
+                 style="margin-top:15px;">
+
+
+                <div class="overview-card">
+
+                    <div class="overview-icon">
+                        📦
+                    </div>
+
+                    <div class="overview-label">
+                        Tổng đối tượng
+                    </div>
+
+                    <div id="qrBatchTotal"
+                         class="overview-value">
+
+                        0
+
+                    </div>
+
+                </div>
+
+
+                <div class="overview-card">
+
+                    <div class="overview-icon">
+                        🟢
+                    </div>
+
+                    <div class="overview-label">
+                        Đã có QR
+                    </div>
+
+                    <div id="qrBatchCreated"
+                         class="overview-value">
+
+                        0
+
+                    </div>
+
+                </div>
+
+
+                <div class="overview-card">
+
+                    <div class="overview-icon">
+                        🟠
+                    </div>
+
+                    <div class="overview-label">
+                        Chưa có QR
+                    </div>
+
+                    <div id="qrBatchMissing"
+                         class="overview-value">
+
+                        0
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- =====================================================
+         DANH SÁCH TOÀN BỘ TÀI SẢN / HÀNG HÓA
+         ===================================================== -->
+
+            <div class="card"
+                 style="margin-top:15px;">
+
+                <div class="card-title">
+                    📋 Danh sách đối tượng
+                </div>
+
+                <div style="
+                    overflow-x:auto;
+                    margin-top:15px;
+                    ">
+
+                    <table id="qrBatchTable"
+                           style="
+                        width:100%;
+                        border-collapse:collapse;
+                        min-width:1100px;
+                        ">
+
+                        <thead>
+
+                            <tr>
+
+                                <th style="
+                                    padding:12px;
+                                    text-align:center;
+                                    border-bottom:2px solid #e5e7eb;
+                                    width:60px;
+                                    ">
+                                    STT
+                                </th>
+
+
+                                <th style="
+                                    padding:12px;
+                                    text-align:left;
+                                    border-bottom:2px solid #e5e7eb;
+                                    ">
+                                    Mã
+                                </th>
+
+
+                                <th style="
+                                    padding:12px;
+                                    text-align:left;
+                                    border-bottom:2px solid #e5e7eb;
+                                    ">
+                                    Tên
+                                </th>
+
+
+                                <th style="
+                                    padding:12px;
+                                    text-align:left;
+                                    border-bottom:2px solid #e5e7eb;
+                                    ">
+                                    Serial
+                                </th>
+
+
+                                <th style="
+                                    padding:12px;
+                                    text-align:left;
+                                    border-bottom:2px solid #e5e7eb;
+                                    ">
+                                    Phân loại
+                                </th>
+
+
+                                <th style="
+                                    padding:12px;
+                                    text-align:center;
+                                    border-bottom:2px solid #e5e7eb;
+                                    width:130px;
+                                    ">
+                                    Trạng thái
+                                </th>
+
+
+                                <th style="
+                                    padding:12px;
+                                    text-align:center;
+                                    border-bottom:2px solid #e5e7eb;
+                                    width:210px;
+                                    ">
+                                    Mã QR
+                                </th>
+
+
+                                <th style="
+                                    padding:12px;
+                                    text-align:center;
+                                    border-bottom:2px solid #e5e7eb;
+                                    width:180px;
+                                    ">
+                                    Thao tác
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody id="qrBatchTableBody">
+
+                            <tr>
+
+                                <td colspan="8"
+                                    style="
+                                    padding:40px;
+                                    text-align:center;
+                                    color:#6b7280;
+                                    ">
+
+                                    Chưa tải danh sách.
+
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+
+            <!-- =====================================================
+         3. TẠO QR THỦ CÔNG
+         ===================================================== -->
+
+            <div class="card"
+                 style="margin-top:15px;">
+
+                <div class="card-title">
+                    ➕ Tạo QR cho một đối tượng
+                </div>
+
+                <div class="card-subtitle">
+                    Có thể dùng để tạo QR riêng cho một mã bất kỳ.
+                </div>
+
+
+                <div style="
+                    display:flex;
+                    gap:12px;
+                    flex-wrap:wrap;
+                    align-items:end;
+                    margin-top:15px;
+                    ">
+
+
+                    <div class="form-group"
+                         style="
+                        margin:0;
+                        min-width:160px;
+                        ">
+
+                        <label for="qrManualObjectType">
+                            Loại
+                        </label>
+
+                        <select id="qrManualObjectType"
+                                class="form-control">
+
+                            <option value="asset">
+                                Tài sản
+                            </option>
+
+                            <option value="product">
+                                Hàng hóa
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="form-group"
+                         style="
+                        margin:0;
+                        min-width:250px;
+                        flex:1;
+                        ">
+
+                        <label for="qrManualObjectCode">
+                            Mã đối tượng
+                        </label>
+
+                        <input type="text"
+                               id="qrManualObjectCode"
+                               class="form-control"
+                               placeholder="Nhập mã đối tượng..."
+                               autocomplete="off" />
+
+                    </div>
+
+
+                    <div class="form-group"
+                         style="
+                        margin:0;
+                        min-width:250px;
+                        flex:1;
+                        ">
+
+                        <label for="qrManualObjectName">
+                            Tên
+                        </label>
+
+                        <input type="text"
+                               id="qrManualObjectName"
+                               class="form-control"
+                               placeholder="Tên đối tượng..." />
+
+                    </div>
+
+
+                    <button type="button"
+                            id="btnQrManualCreate"
+                            class="btn btn-primary">
+
+                        🏷️ Tạo QR
+
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- =====================================================
+         QR VỪA TẠO
+         ===================================================== -->
+
+            <div id="qrManualResult"
+                 class="card"
+                 style="
+                display:none;
+                margin-top:15px;
+                ">
+
+                <div class="card-title">
+                    Mã QR đã tạo
+                </div>
+
+                <div style="
+                    text-align:center;
+                    padding:20px;
+                    ">
+
+                    <div id="qrManualPreview"
+                         style="
+                        display:inline-flex;
+                        justify-content:center;
+                        align-items:center;
+                        background:#fff;
+                        padding:20px;
+                        border-radius:12px;
+                        border:1px solid #e5e7eb;
+                        ">
+                    </div>
+
+
+                    <div id="qrManualInfo"
+                         style="
+                        margin-top:15px;
+                        font-weight:bold;
+                        ">
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+       
+
+                <!-- =========================================================
+             TAB THANH LÝ
+             ========================================================= -->
+
+        <div id="tab-liquidation"
+             class="asset-tab-content">
+
+            @await Html.PartialAsync(
+                "~/Views/AssetQr/Partial/_Liquidation.cshtml"
+            )
+
+        </div>
+
+            
+
+
+        <!-- =========================================================
+         TAB 5
+         LIÊN HỆ
+         ========================================================= -->
+
+        <div id="tab-contact"
+             class="asset-tab-content">
+
+
+            <div class="card">
+
+                <div class="card-title">
+                    ☎️ Thông tin liên hệ
+                </div>
+
+                <div class="card-subtitle">
+                    Thông tin đơn vị phụ trách hệ thống
+                    quản lý tài sản.
+                </div>
+
+
+                <div class="contact-grid">
+
+
+                    <div class="overview-card">
+
+                        <div class="overview-icon">
+                            🏢
+                        </div>
+
+                        <div class="overview-label">
+                            Đơn vị
+                        </div>
+
+                        <div class="overview-value">
+                            Công ty / Đơn vị
+                        </div>
+
+                    </div>
+
+
+                    <div class="overview-card">
+
+                        <div class="overview-icon">
+                            ☎️
+                        </div>
+
+                        <div class="overview-label">
+                            Điện thoại
+                        </div>
+
+                        <div class="overview-value">
+                            Chưa cấu hình
+                        </div>
+
+                    </div>
+
+
+                    <div class="overview-card">
+
+                        <div class="overview-icon">
+                            ✉️
+                        </div>
+
+                        <div class="overview-label">
+                            Email
+                        </div>
+
+                        <div class="overview-value">
+                            Chưa cấu hình
+                        </div>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+
+        </div>
+        <!-- /tab-contact -->
+
+    </div>
+    <!-- /asset-page -->
+
+
+    <script>
+
+            /*
+             * ==========================================================
+             * ASSET QR - DATA MANAGER
+             * ==========================================================
+             */
+
+            const ASSET_QR_STORAGE_KEY =
+                "parentControlAssetQrDatabases";
+
+            const ASSET_QR_CURRENT_KEY =
+                "parentControlAssetQrCurrentDatabase";
+
+
+            function getSavedDatabases() {
+
+                try {
+
+                    const value =
+                        localStorage.getItem(
+                            ASSET_QR_STORAGE_KEY
+                        );
+
+                    if (!value) {
+                        return [];
+                    }
+
+                    const data =
+                        JSON.parse(value);
+
+                    if (!Array.isArray(data)) {
+                        return [];
+                    }
+
+                    return data;
+
+                }
+                catch (error) {
+
+                    console.error(
+                        "Không đọc được Data đã lưu:",
+                        error
+                    );
+
+                    return [];
+
+                }
+
+            }
+
+
+            function saveSavedDatabases(data) {
+
+                localStorage.setItem(
+                    ASSET_QR_STORAGE_KEY,
+                    JSON.stringify(data)
+                );
+
+            }
+
+
+            function getCurrentDatabase() {
+
+                return localStorage.getItem(
+                    ASSET_QR_CURRENT_KEY
+                ) || "";
+
+            }
+
+
+            function setCurrentDatabase(database) {
+
+                if (!database) {
+
+                    localStorage.removeItem(
+                        ASSET_QR_CURRENT_KEY
+                    );
+
+                    return;
+
+                }
+
+                localStorage.setItem(
+                    ASSET_QR_CURRENT_KEY,
+                    database
+                );
+
+            }
+
+
+            function showStatus(
+                message,
+                type = "info"
+            ) {
+
+                const status =
+                    document.getElementById(
+                        "status"
+                    );
+
+                status.className =
+                    "status " + type;
+
+                status.textContent =
+                    message;
+
+            }
+
+
+            function clearStatus() {
+
+                const status =
+                    document.getElementById(
+                        "status"
+                    );
+
+                status.className =
+                    "status";
+
+                status.textContent =
+                    "";
+
+            }
+
+
+            function normalizeDatabaseName(value) {
+
+                return (value || "")
+                    .trim();
+
+            }
+
+
+            function isValidDatabaseName(database) {
+
+                return /^[A-Za-z0-9_]+$/
+                    .test(database);
+
+            }
+
+
+            function updateCurrentDatabaseUI() {
+
+                const database =
+                    getCurrentDatabase();
+
+
+                const current =
+                    document.getElementById(
+                        "currentDatabase"
+                    );
+
+
+                const selected =
+                    document.getElementById(
+                        "selectedDatabase"
+                    );
+
+
+                const next =
+                    document.getElementById(
+                        "nextSection"
+                    );
+
+
+                if (!database) {
+
+                    current.textContent =
+                        "Chưa chọn";
+
+                    selected.textContent =
+                        "";
+
+                    next.style.display =
+                        "none";
+
+                    return;
+
+                }
+
+
+                current.textContent =
+                    database;
+
+                selected.textContent =
+                    database;
+
+                next.style.display =
+                    "block";
+
+            }
+
+
+            function renderSavedDatabases() {
+
+                const databases =
+                    getSavedDatabases();
+
+
+                const select =
+                    document.getElementById(
+                        "savedDatabase"
+                    );
+
+
+                const list =
+                    document.getElementById(
+                        "savedList"
+                    );
+
+
+                select.innerHTML =
+                    '<option value="">-- Chọn Data đã lưu --</option>';
+
+
+                list.innerHTML =
+                    "";
+
+
+                if (databases.length === 0) {
+
+                    list.innerHTML =
+                        '<div class="empty">' +
+                        'Chưa có Data nào được lưu.' +
+                        '</div>';
+
+                    return;
+
+                }
+
+
+                databases.forEach(item => {
+
+                    const option =
+                        document.createElement(
+                            "option"
+                        );
+
+
+                    option.value =
+                        item.name;
+
+
+                    option.textContent =
+                        item.name;
+
+
+                    select.appendChild(
+                        option
+                    );
+
+
+                    const row =
+                        document.createElement(
+                            "div"
+                        );
+
+
+                    row.className =
+                        "saved-item";
+
+
+                    const main =
+                        document.createElement(
+                            "div"
+                        );
+
+
+                    main.className =
+                        "saved-item-main";
+
+
+                    const name =
+                        document.createElement(
+                            "div"
+                        );
+
+
+                    name.className =
+                        "saved-item-name";
+
+
+                    name.textContent =
+                        "🗄️ " + item.name;
+
+
+                    const time =
+                        document.createElement(
+                            "div"
+                        );
+
+
+                    time.className =
+                        "saved-item-time";
+
+
+                    if (item.savedAt) {
+
+                        time.textContent =
+                            "Đã lưu: " +
+                            item.savedAt;
+
+                    }
+                    else {
+
+                        time.textContent =
+                            "Data đã lưu";
+
+                    }
+
+
+                    main.appendChild(
+                        name
+                    );
+
+
+                    main.appendChild(
+                        time
+                    );
+
+
+                    const actions =
+                        document.createElement(
+                            "div"
+                        );
+
+
+                    actions.className =
+                        "saved-item-actions";
+
+
+                    const useButton =
+                        document.createElement(
+                            "button"
+                        );
+
+
+                    useButton.type =
+                        "button";
+
+
+                    useButton.className =
+                        "small-btn btn-use";
+
+
+                    useButton.textContent =
+                        "Sử dụng";
+
+
+                    useButton.onclick =
+                        function() {
+
+                            useDatabase(
+                                item.name
+                            );
+
+                        };
+
+
+                    const deleteButton =
+                        document.createElement(
+                            "button"
+                        );
+
+
+                    deleteButton.type =
+                        "button";
+
+
+                    deleteButton.className =
+                        "small-btn btn-delete";
+
+
+                    deleteButton.textContent =
+                        "Xóa";
+
+
+                    deleteButton.onclick =
+                        function() {
+
+                            deleteDatabase(
+                                item.name
+                            );
+
+                        };
+
+
+                    actions.appendChild(
+                        useButton
+                    );
+
+
+                    actions.appendChild(
+                        deleteButton
+                    );
+
+
+                    row.appendChild(
+                        main
+                    );
+
+
+                    row.appendChild(
+                        actions
+                    );
+
+
+                    list.appendChild(
+                        row
+                    );
+
+                });
+
+
+                const current =
+                    getCurrentDatabase();
+
+
+                if (current) {
+
+                    select.value =
+                        current;
+
+                }
+
+            }
+
+
+            function useDatabase(database) {
+
+                database =
+                    normalizeDatabaseName(
+                        database
+                    );
+
+
+                if (!database) {
+                    return;
+                }
+
+
+                setCurrentDatabase(
+                    database
+                );
+
+
+                document.getElementById(
+                    "databaseName"
+                ).value =
+                    database;
+
+
+                document.getElementById(
+                    "savedDatabase"
+                ).value =
+                    database;
+
+
+                updateCurrentDatabaseUI();
+
+
+                showStatus(
+                    "Đã chọn Data: " +
+                    database,
+                    "success"
+                );
+
+            }
+
+
+            function deleteDatabase(database) {
+
+                if (!database) {
+                    return;
+                }
+
+
+                const ok =
+                    confirm(
+                        "Bạn có chắc muốn xóa Data đã lưu \"" +
+                        database +
+                        "\" không?"
+                    );
+
+
+                if (!ok) {
+                    return;
+                }
+
+
+                let databases =
+                    getSavedDatabases();
+
+
+                databases =
+                    databases.filter(
+                        item =>
+                            item.name !== database
+                    );
+
+
+                saveSavedDatabases(
+                    databases
+                );
+
+
+                if (
+                    getCurrentDatabase() ===
+                    database
+                ) {
+
+                    setCurrentDatabase(
+                        ""
+                    );
+
+                    updateCurrentDatabaseUI();
+
+                }
+
+
+                renderSavedDatabases();
+
+
+                showStatus(
+                    "Đã xóa Data: " +
+                    database,
+                    "success"
+                );
+
+            }
+
+
+            async function testDatabase() {
+
+                const input =
+                    document.getElementById(
+                        "databaseName"
+                    );
+
+
+                const button =
+                    document.getElementById(
+                        "btnTest"
+                    );
+
+
+                const database =
+                    normalizeDatabaseName(
+                        input.value
+                    );
+
+
+                if (!database) {
+
+                    showStatus(
+                        "Bạn chưa nhập tên Data.",
+                        "error"
+                    );
+
+                    input.focus();
+
+                    return;
+
+                }
+
+
+                if (
+                    !isValidDatabaseName(
+                        database
+                    )
+                ) {
+
+                    showStatus(
+                        "Tên Data chỉ được chứa chữ, số và dấu gạch dưới (_).",
+                        "error"
+                    );
+
+                    input.focus();
+
+                    return;
+
+                }
+
+
+                button.disabled =
+                    true;
+
+
+                button.textContent =
+                    "⏳ Đang kiểm tra...";
+
+
+                showStatus(
+                    "Đang kiểm tra kết nối tới " +
+                    database +
+                    "...",
+                    "info"
+                );
+
+
+                try {
+
+                    const url =
+                        "/AssetQr/TestDatabase?database=" +
+                        encodeURIComponent(
+                            database
+                        );
+
+
+                    const response =
+                        await fetch(
+                            url,
+                            {
+                                method: "GET",
+                                cache: "no-store"
+                            }
+                        );
+
+
+                    let data;
+
+
+                    try {
+
+                        data =
+                            await response.json();
+
+                    }
+                    catch {
+
+                        data = {
+
+                            success: false,
+
+                            message:
+                                "Server trả về dữ liệu không hợp lệ."
+
+                        };
+
+                    }
+
+
+                    if (
+                        response.ok &&
+                        data.success
+                    ) {
+
+                        setCurrentDatabase(
+                            database
+                        );
+
+
+                        updateCurrentDatabaseUI();
+
+
+                        showStatus(
+                            data.message ||
+                            "Kết nối thành công: " +
+                            database,
+                            "success"
+                        );
+
+                    }
+                    else {
+
+                        showStatus(
+                            data.message ||
+                            "Không kết nối được Data.",
+                            "error"
+                        );
+
+                    }
+
+                }
+                catch (error) {
+
+                    console.error(
+                        "AssetQr TestDatabase:",
+                        error
+                    );
+
+
+                    showStatus(
+                        "Không kết nối được máy chủ ParentControl.Web.",
+                        "error"
+                    );
+
+                }
+                finally {
+
+                    button.disabled =
+                        false;
+
+
+                    button.textContent =
+                        "🔌 Kiểm tra kết nối";
+
+                }
+
+            }
+
+
+            function saveDatabase() {
+
+                const input =
+                    document.getElementById(
+                        "databaseName"
+                    );
+
+
+                const database =
+                    normalizeDatabaseName(
+                        input.value
+                    );
+
+
+                if (!database) {
+
+                    showStatus(
+                        "Bạn chưa nhập tên Data.",
+                        "error"
+                    );
+
+                    input.focus();
+
+                    return;
+
+                }
+
+
+                if (
+                    !isValidDatabaseName(
+                        database
+                    )
+                ) {
+
+                    showStatus(
+                        "Tên Data chỉ được chứa chữ, số và dấu gạch dưới (_).",
+                        "error"
+                    );
+
+                    input.focus();
+
+                    return;
+
+                }
+
+
+                let databases =
+                    getSavedDatabases();
+
+
+                const exists =
+                    databases.some(
+                        item =>
+                            item.name
+                                .toLowerCase() ===
+                            database.toLowerCase()
+                    );
+
+
+                if (!exists) {
+
+                    databases.push({
+
+                        name: database,
+
+                        savedAt:
+                            new Date()
+                                .toLocaleString(
+                                    "vi-VN"
+                                )
+
+                    });
+
+                }
+                else {
+
+                    databases =
+                        databases.map(
+                            item => {
+
+                                if (
+                                    item.name
+                                        .toLowerCase() ===
+                                    database.toLowerCase()
+                                ) {
+
+                                    return {
+
+                                        ...item,
+
+                                        name: database,
+
+                                        savedAt:
+                                            new Date()
+                                                .toLocaleString(
+                                                    "vi-VN"
+                                                )
+
+                                    };
+
+                                }
+
+                                return item;
+
+                            }
+                        );
+
+                }
+
+
+                saveSavedDatabases(
+                    databases
+                );
+
+
+                setCurrentDatabase(
+                    database
+                );
+
+
+                renderSavedDatabases();
+
+
+                updateCurrentDatabaseUI();
+
+
+                showStatus(
+                    "Đã lưu và chọn Data: " +
+                    database,
+                    "success"
+                );
+
+            }
+
+
+            function clearInput() {
+
+                document.getElementById(
+                    "databaseName"
+                ).value =
+                    "";
+
+
+                document.getElementById(
+                    "savedDatabase"
+                ).value =
+                    "";
+
+
+                clearStatus();
+
+            }
+
+
+            document
+                .getElementById(
+                    "savedDatabase"
+                )
+                .addEventListener(
+                    "change",
+                    function() {
+
+                        const database =
+                            this.value;
+
+
+                        if (!database) {
+                            return;
+                        }
+
+
+                        useDatabase(
+                            database
+                        );
+
+                    }
+                );
+
+
+            document
+                .getElementById(
+                    "databaseName"
+                )
+                .addEventListener(
+                    "keydown",
+                    function(event) {
+
+                        if (
+                            event.key ===
+                            "Enter"
+                        ) {
+
+                            event.preventDefault();
+
+                            testDatabase();
+
+                        }
+
+                    }
+                );
+
+
+            renderSavedDatabases();
+
+            updateCurrentDatabaseUI();
+
+
+            /*
+             * ==========================================================
+             * LOOKUP ASSET
+             * ==========================================================
+             */
+
+            async function lookupAsset(
+                assetItemCodeFromQr = null
+            ) {
+
+                const database =
+                    getCurrentDatabase();
+
+
+                const input =
+                    document.getElementById(
+                        "assetItemCode"
+                    );
+
+
+                const button =
+                    document.getElementById(
+                        "btnLookupAsset"
+                    );
+
+
+                const status =
+                    document.getElementById(
+                        "assetLookupStatus"
+                    );
+
+
+                const assetResult =
+                    document.getElementById(
+                        "assetResult"
+                    );
+
+
+                let assetItemCode;
+
+
+                if (
+                    assetItemCodeFromQr !== null &&
+                    assetItemCodeFromQr !== undefined &&
+                    String(
+                        assetItemCodeFromQr
+                    ).trim() !== ""
+                ) {
+
+                    assetItemCode =
+                        String(
+                            assetItemCodeFromQr
+                        ).trim();
+
+
+                    input.value =
+                        assetItemCode;
+
+                }
+                else {
+
+                    assetItemCode =
+                        normalizeDatabaseName(
+                            input.value
+                        );
+
+                }
+
+
+                if (!database) {
+
+                    status.className =
+                        "status error";
+
+                    status.textContent =
+                        "Bạn chưa chọn Data SMILE.";
+
+                    return;
+
+                }
+
+
+                if (!assetItemCode) {
+
+                    status.className =
+                        "status error";
+
+                    status.textContent =
+                        "Bạn chưa nhập AssetItemCode.";
+
+                    input.focus();
+
+                    return;
+
+                }
+
+
+                button.disabled =
+                    true;
+
+
+                button.textContent =
+                    "⏳ Đang tra cứu...";
+
+
+                status.className =
+                    "status info";
+
+
+                status.textContent =
+                    "Đang tìm " +
+                    assetItemCode +
+                    " trong " +
+                    database +
+                    "...";
+
+
+                assetResult.style.display =
+                    "none";
+
+
+                try {
+
+                    const url =
+                        "/AssetQr/LookupAsset" +
+                        "?database=" +
+                        encodeURIComponent(
+                            database
+                        ) +
+                        "&assetItemCode=" +
+                        encodeURIComponent(
+                            assetItemCode
+                        );
+
+
+                    const response =
+                        await fetch(
+                            url,
+                            {
+                                method: "GET",
+                                cache: "no-store"
+                            }
+                        );
+
+
+                    const data =
+                        await response.json();
+
+
+                    if (
+                        !response.ok ||
+                        !data.success
+                    ) {
+
+                        throw new Error(
+                            data.message ||
+                            "Không tìm thấy tài sản."
+                        );
+
+                    }
+
+
+                    renderAsset(
+                        data
+                    );
+
+
+                    status.className =
+                        "status success";
+
+
+                    status.textContent =
+                        "Đã tìm thấy tài sản " +
+                        assetItemCode +
+                        " trong Data " +
+                        database +
+                        ".";
+
+
+                    assetResult.style.display =
+                        "block";
+
+                }
+                catch (error) {
+
+                    console.error(
+                        "LookupAsset:",
+                        error
+                    );
+
+
+                    status.className =
+                        "status error";
+
+
+                    status.textContent =
+                        error.message ||
+                        "Có lỗi khi tra cứu tài sản.";
+
+                }
+                finally {
+
+                    button.disabled =
+                        false;
+
+
+                    button.textContent =
+                        "🔎 Tra cứu tài sản";
+
+                }
+
+            }
+
+
+            function renderAsset(data) {
+
+                const asset =
+                    data.asset || {};
+
+
+                const depreciation =
+                    data.depreciation || [];
+
+
+                const assetInfo =
+                    document.getElementById(
+                        "assetInfo"
+                    );
+
+
+                const depreciationInfo =
+                    document.getElementById(
+                        "depreciationInfo"
+                    );
+
+
+                assetInfo.innerHTML =
+                    createAssetTable(
+                        asset
+                    );
+
+
+                depreciationInfo.innerHTML =
+                    createDepreciationTable(
+                        depreciation
+                    );
+
+            }
+
+
+            function createAssetTable(asset) {
+
+                const fields = [
+
+                    ["AssetItemCode", "Mã tài sản"],
+
+                    ["VoucherNo", "Số chứng từ"],
+
+                    ["InvoiceNo", "Số hóa đơn"],
+
+                    ["AssetClassCode", "Mã loại tài sản"],
+
+                    ["AssetClassName", "Tên loại tài sản"],
+
+                    ["AssetItemRefCode", "Mã tham chiếu tài sản"],
+
+                    ["AssetItemNumber", "Số tài sản"],
+
+                    ["RemarkedName", "Tên tài sản"],
+
+                    ["DepartmentCode", "Bộ phận"],
+
+                    ["LocationCode", "Vị trí"],
+
+                    ["SupplierCode", "Nhà cung cấp"],
+
+                    ["ProductionYear", "Năm sản xuất"],
+
+                    ["ProductionCountry", "Nước sản xuất"],
+
+                    ["Manufacturer", "Nhà sản xuất"],
+
+                    ["Origin", "Nguồn gốc"],
+
+                    ["SerialNumber", "Serial Number"],
+
+                    ["Gross", "Nguyên giá"],
+
+                    ["Depreciate", "Đã khấu hao"],
+
+                    ["NET", "Giá trị còn lại"],
+
+                    ["CurrCode", "Tiền tệ"],
+
+                    ["PurchaseDate", "Ngày mua"],
+
+                    ["PostDate", "Ngày ghi tăng"],
+
+                    ["AssetUser", "Người sử dụng"],
+
+                    ["DprMethod", "Phương pháp khấu hao"],
+
+                    ["Status", "Trạng thái"],
+
+                    ["Description", "Mô tả"],
+
+                    ["Quantity", "Số lượng"],
+
+                    ["AssetGroup", "Nhóm tài sản"],
+
+                    ["AssetAccount", "Tài khoản tài sản"],
+
+                    ["HotelID", "HotelID"]
+
+                ];
+
+
+                let html = "";
+
+
+                html += `
+                                    <div style="
+                                        overflow-x:auto;
+                                    ">
+                                    <table style="
+                                        width:100%;
+                                        border-collapse:collapse;
+                                        font-size:15px;
+                                    ">
+                                    <tbody>
+                                `;
+
+
+                fields.forEach(
+                    ([field, label]) => {
+
+                        const value =
+                            asset[field];
+
+
+                        if (
+                            value === null ||
+                            value === undefined ||
+                            value === ""
+                        ) {
+
+                            return;
+
+                        }
+
+
+                        html += `
+                                            <tr>
+
+                                                <td style="
+                                                    padding:10px;
+                                                    border-bottom:1px solid #e5e7eb;
+                                                    font-weight:bold;
+                                                    width:35%;
+                                                ">
+
+                                                    ${escapeHtml(label)}
+
+                                                </td>
+
+
+                                                <td style="
+                                                    padding:10px;
+                                                    border-bottom:1px solid #e5e7eb;
+                                                ">
+
+                                                    ${escapeHtml(
+                            formatValue(value)
+                        )}
+
+                                                </td>
+
+                                            </tr>
+                                        `;
+
+                    }
+                );
+
+
+                html += `
+                                    </tbody>
+                                    </table>
+                                    </div>
+                                `;
+
+
+                return html;
+
+            }
+
+
+            function createDepreciationTable(rows) {
+
+                if (
+                    !rows ||
+                    rows.length === 0
+                ) {
+
+                    return `
+                                        <div class="empty">
+
+                                            Chưa có dữ liệu phân bổ / khấu hao
+                                            cho AssetItemCode này.
+
+                                        </div>
+                                    `;
+
+                }
+
+
+                const columns = [
+
+                    ["AssetItemCode", "AssetItemCode"],
+
+                    ["GLPeriod", "Kỳ"],
+
+                    ["Amount", "Số tiền"],
+
+                    ["DebitAccount", "TK Nợ"],
+
+                    ["CreditAccount", "TK Có"],
+
+                    ["Posted", "Posted"],
+
+                    ["DeptCode", "Bộ phận"],
+
+                    ["JVNo", "JV No"],
+
+                    ["TrnType", "Loại giao dịch"],
+
+                    ["trnQty", "SL"],
+
+                    ["pDate", "Ngày"],
+
+                    ["pUser", "Người thực hiện"],
+
+                    ["pDesc", "Diễn giải"],
+
+                    ["PostType", "PostType"],
+
+                    ["TrnSeq", "TrnSeq"]
+
+                ];
+
+
+                let html = "";
+
+
+                html += `
+                                    <div style="
+                                        overflow-x:auto;
+                                    ">
+
+                                    <table style="
+                                        width:100%;
+                                        border-collapse:collapse;
+                                        min-width:900px;
+                                        font-size:14px;
+                                    ">
+
+                                    <thead>
+
+                                        <tr>
+                                `;
+
+
+                columns.forEach(
+                    ([field, label]) => {
+
+                        html += `
+                                            <th style="
+                                                padding:10px;
+                                                text-align:left;
+                                                border-bottom:2px solid #d1d5db;
+                                                background:#f3f4f6;
+                                                white-space:nowrap;
+                                            ">
+
+                                                ${escapeHtml(label)}
+
+                                            </th>
+                                        `;
+
+                    }
+                );
+
+
+                html += `
+                                        </tr>
+
+                                    </thead>
+
+                                    <tbody>
+                                `;
+
+
+                rows.forEach(
+                    row => {
+
+                        html += `
+                                            <tr>
+                                        `;
+
+
+                        columns.forEach(
+                            ([field]) => {
+
+                                html += `
+                                                    <td style="
+                                                        padding:9px;
+                                                        border-bottom:1px solid #e5e7eb;
+                                                        white-space:nowrap;
+                                                    ">
+
+                                                        ${escapeHtml(
+                                    formatValue(
+                                        row[field]
+                                    )
+                                )}
+
+                                                    </td>
+                                                `;
+
+                            }
+                        );
+
+
+                        html += `
+                                            </tr>
+                                        `;
+
+                    }
+                );
+
+
+                html += `
+                                    </tbody>
+
+                                    </table>
+
+                                    </div>
+                                `;
+
+
+                return html;
+
+            }
+
+
+            function formatValue(value) {
+
+                if (
+                    value === null ||
+                    value === undefined
+                ) {
+
+                    return "";
+
+                }
+
+
+                if (
+                    typeof value === "string" &&
+                    value.includes("T") &&
+                    !isNaN(
+                        Date.parse(value)
+                    )
+                ) {
+
+                    const date =
+                        new Date(value);
+
+
+                    if (
+                        !isNaN(
+                            date.getTime()
+                        )
+                    ) {
+
+                        return date.toLocaleString(
+                            "vi-VN"
+                        );
+
+                    }
+
+                }
+
+
+                return String(value);
+
+            }
+
+
+            function escapeHtml(value) {
+
+                if (
+                    value === null ||
+                    value === undefined
+                ) {
+
+                    return "";
+
+                }
+
+
+                return String(value)
+
+                    .replaceAll(
+                        "&",
+                        "&amp;"
+                    )
+
+                    .replaceAll(
+                        "<",
+                        "&lt;"
+                    )
+
+                    .replaceAll(
+                        ">",
+                        "&gt;"
+                    )
+
+                    .replaceAll(
+                        '"',
+                        "&quot;"
+                    )
+
+                    .replaceAll(
+                        "'",
+                        "&#039;"
+                    );
+
+            }
+
+
+            function clearAssetResult() {
+
+                document.getElementById(
+                    "assetItemCode"
+                ).value =
+                    "";
+
+
+                document.getElementById(
+                    "assetResult"
+                ).style.display =
+                    "none";
+
+
+                const status =
+                    document.getElementById(
+                        "assetLookupStatus"
+                    );
+
+
+                status.className =
+                    "status";
+
+
+                status.textContent =
+                    "";
+
+            }
+
+
+            /*
+             * ==========================================================
+             * PHONE QR + SIGNALR
+             * ==========================================================
+             */
+
+            let phoneScanSessionId =
+                null;
+
+
+            let assetQrConnection =
+                null;
+
+
+            /*
+             * Bấm nút bắt đầu.
+             */
+
+            document
+                .getElementById(
+                    "btnStartPhoneScan"
+                )
+                .addEventListener(
+                    "click",
+                    startPhoneScan
+                );
+
+
+            /*
+             * Bấm nút hủy.
+             */
+
+            document
+                .getElementById(
+                    "btnCancelPhoneScan"
+                )
+                .addEventListener(
+                    "click",
+                    cancelPhoneScan
+                );
+
+
+            /*
+             * ==========================================================
+             * KẾT NỐI SIGNALR
+             * ==========================================================
+             */
+
+            async function connectAssetQrSignalR() {
+
+                if (
+                    assetQrConnection &&
+                    assetQrConnection.state ===
+                    signalR.HubConnectionState.Connected
+                ) {
+
+                    return;
+
+                }
+
+
+                assetQrConnection =
+                    new signalR.HubConnectionBuilder()
+
+                        .withUrl(
+                            "/notificationHub"
+                        )
+
+                        .withAutomaticReconnect()
+
+                        .build();
+
+
+                /*
+                 * Nhận mã QR từ điện thoại.
+                 */
+
+                assetQrConnection.on(
+                    "AssetQrResultReceived",
+                    async function(data) {
+
+                        console.log(
+                            "AssetQrResultReceived:",
+                            data
+                        );
+
+
+                        if (!data) {
+                            return;
+                        }
+
+
+                        /*
+                         * Chỉ nhận đúng phiên đang mở.
+                         */
+
+                        if (
+                            data.sessionId !==
+                            phoneScanSessionId
+                        ) {
+
+                            console.log(
+                                "Bỏ qua kết quả khác SessionId."
+                            );
+
+                            return;
+
+                        }
+
+
+                        const assetItemCode =
+                            data.assetItemCode;
+
+
+                        if (!assetItemCode) {
+                            return;
+                        }
+
+
+                        const status =
+                            document.getElementById(
+                                "phoneScanStatus"
+                            );
+
+
+                        if (status) {
+
+                            status.textContent =
+                                "Đã nhận mã tài sản: " +
+                                assetItemCode;
+
+                        }
+
+
+                        console.log(
+                            "QR tài sản nhận được:",
+                            assetItemCode
+                        );
+
+
+                        /*
+                         * Gọi chính LookupAsset hiện tại.
+                         */
+
+                        try {
+
+                            await lookupAsset(
+                                assetItemCode
+                            );
+
+                        }
+                        catch (error) {
+
+                            console.error(
+                                "Lỗi LookupAsset:",
+                                error
+                            );
+
+                        }
+
+                    }
+                );
+
+
+                /*
+                 * Kết nối.
+                 */
+
+                await assetQrConnection.start();
+
+
+                console.log(
+                    "Asset QR SignalR đã kết nối."
+                );
+
+            }
+
+
+            /*
+             * ==========================================================
+             * BẮT ĐẦU PHIÊN QUÉT
+             * ==========================================================
+             */
+
+            async function startPhoneScan() {
+
+                const panel =
+                    document.getElementById(
+                        "phoneScanPanel"
+                    );
+
+
+                const status =
+                    document.getElementById(
+                        "phoneScanStatus"
+                    );
+
+
+                const qr =
+                    document.getElementById(
+                        "phoneScanQr"
+                    );
+
+
+                const url =
+                    document.getElementById(
+                        "phoneScanUrl"
+                    );
+
+
+                const session =
+                    document.getElementById(
+                        "phoneScanSession"
+                    );
+
+
+                /*
+                 * Hiện panel.
+                 */
+
+                panel.style.display =
+                    "block";
+
+
+                status.className =
+                    "status info";
+
+
+                status.textContent =
+                    "Đang kết nối máy tính...";
+
+
+                qr.innerHTML =
+                    "";
+
+
+                url.textContent =
+                    "";
+
+
+                session.textContent =
+                    "";
+
+
+                /*
+                 * Tạo SessionId.
+                 */
+
+                phoneScanSessionId =
+                    crypto.randomUUID();
+
+
+                console.log(
+                    "Asset QR SessionId:",
+                    phoneScanSessionId
+                );
+
+
+                /*
+                 * Kết nối SignalR.
+                 */
+
+                try {
+
+                    await connectAssetQrSignalR();
+
+
+                    /*
+                     * Máy tính tham gia group.
+                     */
+
+                    await assetQrConnection.invoke(
+                        "JoinAssetQrSession",
+                        phoneScanSessionId
+                    );
+
+
+                    console.log(
+                        "Đã Join AssetQr Session:",
+                        phoneScanSessionId
+                    );
+
+                }
+                catch (error) {
+
+                    console.error(
+                        "Asset QR SignalR:",
+                        error
+                    );
+
+
+                    status.className =
+                        "status error";
+
+
+                    status.textContent =
+                        "Không kết nối được SignalR: " +
+                        (
+                            error.message ||
+                            error
+                        );
+
+
+                    return;
+
+                }
+
+
+                /*
+                 * ======================================================
+                 * TẠO URL CHO ĐIỆN THOẠI
+                 * ======================================================
+                 *
+                 * Giữ nguyên logic cũ:
+                 *
+                 * window.location.origin
+                 *
+                 * Nếu máy tính mở bằng ngrok:
+                 *
+                 * https://overtimidly-ungoggled-isaura.ngrok-free.dev
+                 *
+                 * thì QR sẽ chứa URL ngrok.
+                 */
+
+                const baseUrl =
+                    window.location.origin;
+
+
+                const scanUrl =
+                    baseUrl +
+                    "/AssetQr/Scan?sessionId=" +
+                    encodeURIComponent(
+                        phoneScanSessionId
+                    );
+
+
+                console.log(
+                    "Asset QR Scan URL:",
+                    scanUrl
+                );
+
+
+                /*
+                 * Hiện URL.
+                 */
+
+                url.textContent =
+                    "Mở trên điện thoại: " +
+                    scanUrl;
+
+
+                session.textContent =
+                    "Session: " +
+                    phoneScanSessionId;
+
+
+                /*
+                 * ======================================================
+                 * TẠO QR
+                 * ======================================================
+                 */
+
+                try {
+
+                    new QRCode(
+                        qr,
+                        {
+                            text: scanUrl,
+
+                            width: 250,
+
+                            height: 250
+                        }
+                    );
+
+                }
+                catch (error) {
+
+                    console.error(
+                        "QRCode:",
+                        error
+                    );
+
+
+                    status.className =
+                        "status error";
+
+
+                    status.textContent =
+                        "Không tạo được mã QR: " +
+                        (
+                            error.message ||
+                            error
+                        );
+
+
+                    return;
+
+                }
+
+
+                /*
+                 * Hoàn tất.
+                 */
+
+                status.className =
+                    "status success";
+
+
+                status.textContent =
+                    "Dùng điện thoại quét mã QR bên dưới.";
+
+            }
+
+
+            /*
+             * ==========================================================
+             * HỦY PHIÊN
+             * ==========================================================
+             */
+
+            function cancelPhoneScan() {
+
+                phoneScanSessionId =
+                    null;
+
+
+                const panel =
+                    document.getElementById(
+                        "phoneScanPanel"
+                    );
+
+
+                const qr =
+                    document.getElementById(
+                        "phoneScanQr"
+                    );
+
+
+                const url =
+                    document.getElementById(
+                        "phoneScanUrl"
+                    );
+
+
+                const session =
+                    document.getElementById(
+                        "phoneScanSession"
+                    );
+
+
+                const status =
+                    document.getElementById(
+                        "phoneScanStatus"
+                    );
+
+
+                panel.style.display =
+                    "none";
+
+
+                qr.innerHTML =
+                    "";
+
+
+                url.textContent =
+                    "";
+
+
+                session.textContent =
+                    "";
+
+
+                status.className =
+                    "status info";
+
+
+                status.textContent =
+                    "Chưa bắt đầu quét.";
+
+            }
+
+
+    </script>
+
+
+    <!-- =============================================================
+     TAB NAVIGATION
+     ============================================================= -->
+
+    <script>
+(function () {
+    // ---- Chuyển tab chính ----
+    function switchTab(tabName) {
+        if (!tabName) return;
+
+        document.querySelectorAll(".asset-tab").forEach(function (el) {
+            el.classList.remove("active");
+        });
+        document.querySelectorAll(".asset-tab-content").forEach(function (el) {
+            el.classList.remove("active");
+        });
+
+        var btn = document.querySelector('.asset-tab[data-tab="' + tabName + '"]');
+        if (btn) btn.classList.add("active");
+
+        var target = document.getElementById("tab-" + tabName);
+        if (target) target.classList.add("active");
+
+        var dd = document.querySelector(".asset-tab-dropdown");
+        if (dd) dd.classList.remove("open");
+
+        if (tabName === "overview" && typeof updateOverviewDatabase === "function") {
+            updateOverviewDatabase();
+        }
+    }
+
+    document.querySelectorAll(".asset-tab").forEach(function (button) {
+        button.addEventListener("click", function () {
+            if (this.id === "btnTabLiquidation") {
+                return;
+            }
+            var tabName = this.getAttribute("data-tab");
+            if (tabName) {
+                switchTab(tabName);
+            }
+        });
+    });
+
+    // ---- Dropdown Thanh lý ----
+    var dropdown = document.querySelector(".asset-tab-dropdown");
+    var btn = document.getElementById("btnTabLiquidation");
+    var submenu = document.getElementById("liquidationSubmenu");
+
+    console.log("[Thanh lý dropdown]", {
+        dropdown: !!dropdown,
+        btn: !!btn,
+        submenu: !!submenu
+    });
+
+    if (dropdown && btn && submenu) {
+        function closeSubmenu() {
+            dropdown.classList.remove("open");
+        }
+
+        function openSubmenu() {
+            dropdown.classList.add("open");
+        }
+
+        function activateLiquidationTab() {
+            document.querySelectorAll(".asset-tab").forEach(function (el) {
+                el.classList.remove("active");
+            });
+            document.querySelectorAll(".asset-tab-content").forEach(function (el) {
+                el.classList.remove("active");
+            });
+            btn.classList.add("active");
+            var target = document.getElementById("tab-liquidation");
+            if (target) target.classList.add("active");
+        }
+
+                    function selectType(type) {
+                        activateLiquidationTab();
+
+                        submenu.querySelectorAll(".asset-tab-subitem").forEach(function (el) {
+                            el.classList.toggle("active", el.getAttribute("data-liquidation-type") === type);
+                        });
+
+                        if (type === "product") {
+                            // Hàng hóa
+                            if (typeof window.hideAssetLiquidation === "function") {
+                                window.hideAssetLiquidation();
+                            }
+                            if (typeof window.showInventoryLiquidation === "function") {
+                                window.showInventoryLiquidation();
+                            }
+                        } else {
+                            // TSCĐ
+                            if (typeof window.hideInventoryLiquidation === "function") {
+                                window.hideInventoryLiquidation();
+                            }
+                            if (typeof window.showAssetLiquidation === "function") {
+                                window.showAssetLiquidation();
+                            }
+                        }
+
+                        closeSubmenu();
+                    }
+
+        btn.addEventListener("click", function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            console.log("[Thanh lý dropdown] click");
+            if (dropdown.classList.contains("open")) {
+                closeSubmenu();
+            } else {
+                openSubmenu();
+                activateLiquidationTab();
+            }
+        });
+
+        submenu.querySelectorAll(".asset-tab-subitem").forEach(function (item) {
+            item.addEventListener("click", function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                selectType(this.getAttribute("data-liquidation-type"));
+            });
+        });
+
+        document.addEventListener("click", function (e) {
+            if (!dropdown.contains(e.target)) {
+                closeSubmenu();
+            }
+        });
+    } else {
+        console.error("[Thanh lý dropdown] Thiếu HTML tab");
+    }
+
+    window.assetQrSwitchTab = switchTab;
+})();
+    </script>
+
+    <script>
+            /*
+             * ==========================================================
+             * CẬP NHẬT DATA TRÊN TỔNG QUAN
+             * ==========================================================
+             */
+
+            function updateOverviewDatabase() {
+
+                const overview =
+                    document.getElementById(
+                        "overviewDatabase"
+                    );
+
+
+                if (!overview) {
+                    return;
+                }
+
+
+                if (
+                    typeof getCurrentDatabase ===
+                    "function"
+                ) {
+
+                    const database =
+                        getCurrentDatabase();
+
+
+                    overview.textContent =
+                        database ||
+                        "Chưa chọn";
+
+                }
+
+            }
+
+
+            /*
+             * Khi trang mở.
+             */
+
+            updateOverviewDatabase();
+            async function loadQrBatchList(page = 1) {
+
+                console.log(
+                    "=== QR BATCH: TẢI DANH SÁCH ==="
+                );
+
+                let database = "";
+
+                if (typeof getCurrentDatabase === "function") {
+                    database = getCurrentDatabase() || "";
+                }
+
+                database = database.trim();
+
+                /*
+                 * Nếu getCurrentDatabase() không trả về,
+                 * lấy trực tiếp Data đang lưu trong localStorage.
+                 */
+                if (!database) {
+                    database =
+                        localStorage.getItem(
+                            "parentControlAssetQrCurrentDatabase"
+                        ) || "";
+                }
+
+                database = database.trim();
+
+                console.log(
+                    "CREATE SINGLE QR - Database:",
+                    database
+                );
+
+                if (!database) {
+                    alert(
+                        "Bạn chưa chọn Data SMILE.\n\n" +
+                        "Hãy chọn Data SMILE trước khi tạo QR."
+                    );
+                    return;
+                }
+
+
+                const objectType =
+                    document.getElementById(
+                        "qrBatchObjectType"
+                    )?.value || "asset";
+
+
+                if (objectType !== "asset") {
+
+                    alert(
+                        "Hiện đang tải dữ liệu Tài sản từ AssetItem."
+                    );
+
+                    return;
+                }
+
+
+                /*
+                 * =====================================================
+                 * PHÂN TRANG
+                 * =====================================================
+                 *
+                 * Mỗi lần lấy 20 mã.
+                 *
+                 * Ví dụ:
+                 * page = 1  -> mã 1 - 20
+                 * page = 2  -> mã 21 - 40
+                 * page = 3  -> mã 41 - 60
+                 */
+
+                const pageSize = 20;
+
+
+                const searchElement =
+                    document.getElementById("qrBatchSearch");
+
+                const keyword =
+                    searchElement
+                        ? searchElement.value.trim()
+                        : "";
+
+                let url =
+                    "/api/assetqr/list" +
+                    "?database=" +
+                    encodeURIComponent(database) +
+                    "&page=" +
+                    page +
+                    "&pageSize=" +
+                    pageSize;
+
+                if (keyword) {
+                    url +=
+                        "&search=" +
+                        encodeURIComponent(keyword);
+                }
+
+                console.log("QR BATCH SEARCH:", keyword);
+
+
+                console.log(
+                    "Page:",
+                    page
+                );
+
+                console.log(
+                    "PageSize:",
+                    pageSize
+                );
+
+                console.log(
+                    "Request:",
+                    url
+                );
+
+
+                try {
+
+                    const response =
+                        await fetch(url, {
+                            method: "GET",
+                            cache: "no-store"
+                        });
+
+
+                    console.log(
+                        "HTTP:",
+                        response.status
+                    );
+
+
+                    const data =
+                        await response.json();
+
+
+                    console.log(
+                        "Response:",
+                        data
+                    );
+
+
+                    if (!response.ok ||
+                        !data.success) {
+
+                        throw new Error(
+                            data.message ||
+                            "Không tải được danh sách."
+                        );
+                    }
+
+
+                    /*
+                     * =====================================================
+                     * LƯU THÔNG TIN PHÂN TRANG
+                     * =====================================================
+                     */
+
+                    window.qrBatchCurrentPage =
+                        data.page || page;
+
+                    window.qrBatchPageSize =
+                        data.pageSize || pageSize;
+
+                    window.qrBatchTotalCount =
+                        data.totalCount || 0;
+
+                    window.qrBatchTotalPages =
+                        data.totalPages || 0;
+
+
+                    /*
+                     * =====================================================
+                     * DỮ LIỆU CỦA TRANG HIỆN TẠI
+                     * =====================================================
+                     */
+
+                    window.qrBatchItems =
+                        Array.isArray(data.items)
+                            ? data.items
+                            : [];
+
+
+                    window.qrBatchFilteredItems =
+                        window.qrBatchItems;
+
+
+                    console.log(
+                        "QR BATCH: số lượng nhận được:",
+                        window.qrBatchItems.length
+                    );
+
+                    console.log(
+                        "QR BATCH: tổng số:",
+                        data.totalCount
+                    );
+
+                    console.log(
+                        "QR BATCH: tổng số trang:",
+                        data.totalPages
+                    );
+
+                    console.log(
+                        "QR BATCH: trang hiện tại:",
+                        data.page
+                    );
+
+
+                    /*
+                     * =====================================================
+                     * RENDER 20 DÒNG CỦA TRANG HIỆN TẠI
+                     * =====================================================
+                     */
+
+                    window.qrBatchItems =
+                        Array.isArray(data.items)
+                            ? data.items
+                            : [];
+
+                    window.qrBatchFilteredItems =
+                        window.qrBatchItems;
+
+                    console.log(
+                        "QR BATCH: Đã cập nhật dữ liệu tìm kiếm:",
+                        window.qrBatchItems.length,
+                        "dòng"
+                    );
+
+                    renderQrBatchTable(
+                        window.qrBatchItems,
+                        data.page || page,
+                        data.pageSize || qrBatchPageSize
+                    );
+
+
+                    /*
+                     * =====================================================
+                     * THỐNG KÊ
+                     * =====================================================
+                     */
+
+                    updateQrBatchStatistics(
+                        window.qrBatchItems
+                    );
+
+
+                    /*
+                     * =====================================================
+                     * PHÂN TRANG
+                     * =====================================================
+                     */
+
+                    renderQrBatchPagination(
+                        data
+                    );
+
+
+                    /*
+                     * =====================================================
+                     * STATUS
+                     * =====================================================
+                     */
+
+                    const status =
+                        document.getElementById(
+                            "qrBatchStatus"
+                        );
+
+
+                    if (status) {
+
+                        status.textContent =
+                            "Đang hiển thị " +
+                            window.qrBatchItems.length +
+                            " / " +
+                            data.totalCount +
+                            " tài sản — Trang " +
+                            data.page +
+                            "/" +
+                            data.totalPages;
+                    }
+
+
+                    console.log(
+                        "Đã tải:",
+                        window.qrBatchItems.length,
+                        "AssetItem ở trang",
+                        data.page,
+                        "/",
+                        data.totalPages
+                    );
+
+                }
+                catch (error) {
+
+                    console.error(
+                        "QR BATCH ERROR:",
+                        error
+                    );
+
+
+                    const status =
+                        document.getElementById(
+                            "qrBatchStatus"
+                        );
+
+
+                    if (status) {
+
+                        status.textContent =
+                            "Lỗi: " +
+                            error.message;
+                    }
+
+
+                    alert(
+                        "Không tải được danh sách:\n" +
+                        error.message
+                    );
+                }
+            }
+            document.addEventListener(
+                "DOMContentLoaded",
+                function() {
+
+                    const btn =
+                        document.getElementById(
+                            "btnQrBatchLoad"
+                        );
+
+                    if (!btn) {
+
+                        console.error(
+                            "Không tìm thấy btnQrBatchLoad"
+                        );
+
+                        return;
+                    }
+
+                    /*
+                     * =====================================================
+                     * NÚT TẢI DANH SÁCH
+                     * =====================================================
+                     */
+
+                    btn.addEventListener(
+                        "click",
+                        function() {
+
+                            console.log(
+                                "QR BATCH: Click Tải danh sách"
+                            );
+
+                            loadQrBatchList(1);
+                        }
+                    );
+
+
+                    /*
+                     * =====================================================
+                     * TÌM KIẾM
+                     * =====================================================
+                     */
+
+                    const searchInput =
+                        document.getElementById(
+                            "qrBatchSearch"
+                        );
+
+                    if (searchInput) {
+
+                        searchInput.addEventListener(
+                            "input",
+                            function() {
+
+                                console.log(
+                                    "QR BATCH: tìm kiếm:",
+                                    this.value
+                                );
+
+                                /*
+                                 * Mỗi lần thay đổi từ khóa
+                                 * quay về trang 1.
+                                 */
+
+                                loadQrBatchList(1);
+                            }
+                        );
+
+                        /*
+                         * Nhấn Enter cũng tìm kiếm
+                         */
+
+                        searchInput.addEventListener(
+                            "keydown",
+                            function(event) {
+
+                                if (event.key === "Enter") {
+
+                                    event.preventDefault();
+
+                                    loadQrBatchList(1);
+                                }
+                            }
+                        );
+
+                    }
+                    else {
+
+                        console.warn(
+                            "Không tìm thấy qrBatchSearch"
+                        );
+                    }
+
+
+                    console.log(
+                        "QR BATCH: nút Tải danh sách và tìm kiếm đã sẵn sàng."
+                    );
+                }
+            );
+            /*
+            * ==========================================================
+            * NÚT TẠO QR HÀNG LOẠT
+            * ==========================================================
+            */
+            function renderQrBatchPagination(data) {
+
+                const table =
+                    document.getElementById(
+                        "qrBatchTable"
+                    );
+
+                if (!table) {
+                    console.error(
+                        "QR BATCH: Không tìm thấy qrBatchTable"
+                    );
+                    return;
+                }
+
+
+                /*
+                 * Xóa phân trang cũ
+                 */
+                const oldPagination =
+                    document.getElementById(
+                        "qrBatchPagination"
+                    );
+
+                if (oldPagination) {
+                    oldPagination.remove();
+                }
+
+
+                const totalCount =
+                    Number(data.totalCount || 0);
+
+                const totalPages =
+                    Number(data.totalPages || 0);
+
+                const currentPage =
+                    Number(data.page || 1);
+
+                const pageSize =
+                    Number(data.pageSize || 20);
+
+                const qrCount =
+                    Number(data.qrCount || 0);
+
+                const missingQrCount =
+                    Number(data.missingQrCount || 0);
+
+
+                /*
+                 * Khoảng STT đang hiển thị
+                 */
+                let from = 0;
+                let to = 0;
+
+                if (totalCount > 0) {
+
+                    from =
+                        ((currentPage - 1) *
+                            pageSize) + 1;
+
+                    to =
+                        Math.min(
+                            currentPage * pageSize,
+                            totalCount
+                        );
+                }
+
+
+                /*
+                 * Khung phân trang
+                 */
+                const pagination =
+                    document.createElement("div");
+
+                pagination.id =
+                    "qrBatchPagination";
+
+                pagination.style.cssText = `
+                                margin-top:15px;
+                                padding:15px;
+                                border:1px solid #e5e7eb;
+                                border-radius:10px;
+                                background:#f9fafb;
+                            `;
+
+
+                pagination.innerHTML = `
+
+                                <div style="
+                                    display:flex;
+                                    justify-content:space-between;
+                                    align-items:center;
+                                    gap:15px;
+                                    flex-wrap:wrap;
+                                ">
+
+                                    <div style="
+                                        font-size:14px;
+                                        color:#374151;
+                                    ">
+
+                                        Đang hiển thị
+                                        <strong>${from}</strong>
+                                        -
+                                        <strong>${to}</strong>
+                                        /
+                                        <strong>${totalCount}</strong>
+                                        đối tượng
+
+                                        &nbsp;|&nbsp;
+
+                                        Trang
+                                        <strong>${currentPage}</strong>
+                                        /
+                                        <strong>${totalPages}</strong>
+
+                                        &nbsp;|&nbsp;
+
+                                        <span style="
+                                            color:#166534;
+                                            font-weight:bold;
+                                        ">
+                                            Có QR: ${qrCount}
+                                        </span>
+
+                                        &nbsp;|&nbsp;
+
+                                        <span style="
+                                            color:#92400e;
+                                            font-weight:bold;
+                                        ">
+                                            Chưa có QR: ${missingQrCount}
+                                        </span>
+
+                                    </div>
+
+                                    <div
+                                        id="qrBatchPageButtons"
+                                        style="
+                                            display:flex;
+                                            align-items:center;
+                                            gap:5px;
+                                            flex-wrap:wrap;
+                                        ">
+                                    </div>
+
+                                </div>
+                            `;
+
+
+                /*
+                 * Chèn ngay dưới bảng
+                 */
+                table.parentElement
+                    .parentElement
+                    .appendChild(
+                        pagination
+                    );
+
+
+                if (totalPages <= 0) {
+                    return;
+                }
+
+
+                const buttons =
+                    document.getElementById(
+                        "qrBatchPageButtons"
+                    );
+
+                if (!buttons) {
+                    return;
+                }
+
+
+                /*
+                 * Tạo nút trang
+                 */
+                function createPageButton(
+                    text,
+                    page,
+                    disabled = false,
+                    active = false
+                ) {
+
+                    const button =
+                        document.createElement(
+                            "button"
+                        );
+
+                    button.type = "button";
+
+                    button.textContent = text;
+
+                    button.disabled = disabled;
+
+                    button.style.cssText = `
+                                    min-width:38px;
+                                    height:36px;
+                                    padding:0 10px;
+                                    border:1px solid #d1d5db;
+                                    border-radius:7px;
+                                    background:${active
+                            ? "#2563eb"
+                            : "#ffffff"};
+                                    color:${active
+                            ? "#ffffff"
+                            : "#374151"};
+                                    font-weight:${active
+                            ? "700"
+                            : "500"};
+                                    cursor:${disabled
+                            ? "not-allowed"
+                            : "pointer"};
+                                    opacity:${disabled
+                            ? "0.5"
+                            : "1"};
+                                `;
+
+
+                    if (!disabled) {
+
+                        button.addEventListener(
+                            "click",
+                            function() {
+
+                                loadQrBatchList(
+                                    page
+                                );
+
+                            }
+                        );
+                    }
+
+
+                    buttons.appendChild(
+                        button
+                    );
+                }
+
+
+                /*
+                 * Trang đầu
+                 */
+                createPageButton(
+                    "«",
+                    1,
+                    currentPage === 1
+                );
+
+
+                /*
+                 * Trang trước
+                 */
+                createPageButton(
+                    "‹",
+                    currentPage - 1,
+                    currentPage === 1
+                );
+
+
+                /*
+                 * Tạo danh sách số trang
+                 */
+                const pages = [];
+
+
+                function addPage(pageNumber) {
+
+                    if (
+                        pageNumber >= 1 &&
+                        pageNumber <= totalPages &&
+                        !pages.includes(pageNumber)
+                    ) {
+
+                        pages.push(
+                            pageNumber
+                        );
+                    }
+                }
+
+
+                addPage(1);
+                addPage(2);
+
+                addPage(currentPage - 2);
+                addPage(currentPage - 1);
+                addPage(currentPage);
+                addPage(currentPage + 1);
+                addPage(currentPage + 2);
+
+                addPage(totalPages - 1);
+                addPage(totalPages);
+
+
+                pages.sort(
+                    function(a, b) {
+                        return a - b;
+                    }
+                );
+
+
+                let previousPage = null;
+
+
+                pages.forEach(
+                    function(pageNumber) {
+
+                        if (
+                            previousPage !== null &&
+                            pageNumber >
+                            previousPage + 1
+                        ) {
+
+                            const dots =
+                                document.createElement(
+                                    "span"
+                                );
+
+                            dots.textContent = "...";
+
+                            dots.style.cssText = `
+                                            padding:0 5px;
+                                            color:#6b7280;
+                                        `;
+
+                            buttons.appendChild(
+                                dots
+                            );
+                        }
+
+
+                        createPageButton(
+                            String(pageNumber),
+                            pageNumber,
+                            false,
+                            pageNumber === currentPage
+                        );
+
+
+                        previousPage =
+                            pageNumber;
+                    }
+                );
+
+
+                /*
+                 * Trang sau
+                 */
+                createPageButton(
+                    "›",
+                    currentPage + 1,
+                    currentPage === totalPages
+                );
+
+
+                /*
+                 * Trang cuối
+                 */
+                createPageButton(
+                    "»",
+                    totalPages,
+                    currentPage === totalPages
+                );
+            }
+            async function createQrBatchAll() {
+
+                console.log("=================================");
+                console.log("QR BATCH: BẮT ĐẦU TẠO QR HÀNG LOẠT");
+                console.log("=================================");
+
+                /*
+                 * Nếu đã có danh sách lọc thì dùng danh sách lọc.
+                 * Nếu chưa có thì dùng toàn bộ danh sách.
+                 */
+                const items =
+                    Array.isArray(window.qrBatchFilteredItems)
+                        ? window.qrBatchFilteredItems
+                        : (
+                            Array.isArray(window.qrBatchItems)
+                                ? window.qrBatchItems
+                                : []
+                        );
+
+                console.log(
+                    "Số đối tượng chuẩn bị xử lý:",
+                    items.length
+                );
+
+                if (items.length === 0) {
+
+                    alert(
+                        "Chưa có đối tượng để tạo QR.\n\n" +
+                        "Hãy bấm Tải danh sách trước."
+                    );
+
+                    return;
+                }
+
+
+                /*
+                 * Lấy mã đối tượng
+                 */
+                const objects = items
+                    .map(function(item) {
+
+                        const objectCode =
+                            item.objectCode ??
+                            item.ObjectCode ??
+                            item.assetItemCode ??
+                            item.AssetItemCode ??
+                            item.code ??
+                            item.Code ??
+                            "";
+
+                        const objectName =
+                            item.objectName ??
+                            item.ObjectName ??
+                            item.remarkedName ??
+                            item.RemarkedName ??
+                            item.assetName ??
+                            item.AssetName ??
+                            item.name ??
+                            item.Name ??
+                            "";
+
+                        return {
+                            objectType: "asset",
+                            objectCode: String(objectCode).trim(),
+                            objectName: String(objectName).trim()
+                        };
+
+                    })
+                    .filter(function(item) {
+
+                        return item.objectCode !== "";
+
+                    });
+
+
+                console.log(
+                    "Số đối tượng có mã hợp lệ:",
+                    objects.length
+                );
+
+
+                if (objects.length === 0) {
+
+                    alert(
+                        "Không tìm thấy AssetItemCode hợp lệ."
+                    );
+
+                    return;
+                }
+
+
+                /*
+                 * Xác nhận
+                 */
+                const ok = confirm(
+                    "Chuẩn bị tạo QR cho " +
+                    objects.length +
+                    " tài sản.\n\n" +
+                    "QR sẽ được lưu vào bảng dbo.AssetQrCode.\n\n" +
+                    "Bạn có muốn tiếp tục?"
+                );
+
+
+                if (!ok) {
+
+                    console.log(
+                        "Người dùng hủy tạo QR."
+                    );
+
+                    return;
+                }
+
+
+                const button =
+                    document.getElementById(
+                        "btnQrBatchCreateAll"
+                    );
+
+                const status =
+                    document.getElementById(
+                        "qrBatchStatus"
+                    );
+
+
+                if (button) {
+
+                    button.disabled = true;
+
+                    button.dataset.oldText =
+                        button.textContent;
+
+                    button.textContent =
+                        "⏳ Đang lưu QR...";
+
+                }
+
+
+                if (status) {
+
+                    status.style.display = "block";
+
+                    status.className =
+                        "status info";
+
+                    status.textContent =
+                        "Đang lưu " +
+                        objects.length +
+                        " mã QR vào AssetQrCode...";
+
+                }
+
+
+                try {
+
+                    console.log(
+                        "Gửi dữ liệu tới /api/assetqr/create-batch"
+                    );
+
+                    const database =
+                        localStorage.getItem("parentControlAssetQrCurrentDatabase") || "";
+
+                    console.log(
+                        "QR BATCH DATABASE:",
+                        database
+                    );
+
+                    if (!database) {
+                        throw new Error(
+                            "Chưa xác định được database hiện tại."
+                        );
+                    }
+
+                    const response =
+                        await fetch(
+                            "/api/assetqr/create-batch?database=" +
+                            encodeURIComponent(database),
+                            {
+                                method: "POST",
+
+                                headers: {
+                                    "Content-Type": "application/json"
+                                },
+
+                                body:
+                                    JSON.stringify(objects)
+                            }
+                        );
+
+
+                    console.log(
+                        "QR BATCH CREATE HTTP:",
+                        response.status
+                    );
+
+
+                    const data =
+                        await response.json();
+
+
+                    console.log(
+                        "QR BATCH CREATE RESPONSE:",
+                        data
+                    );
+
+
+                    if (!response.ok || !data.success) {
+
+                        throw new Error(
+                            data.message ||
+                            "Không tạo được QR hàng loạt."
+                        );
+                    }
+
+
+                    /*
+                     * Thông báo kết quả
+                     */
+                    const created =
+                        Number(data.created || 0);
+
+                    const existed =
+                        Number(data.alreadyExists || 0);
+
+                    const failed =
+                        Number(data.failed || 0);
+
+
+                    if (status) {
+
+                        status.className =
+                            failed > 0
+                                ? "status warning"
+                                : "status success";
+
+                        status.textContent =
+                            "Hoàn tất. " +
+                            "Đã tạo mới: " +
+                            created +
+                            " | Đã có sẵn: " +
+                            existed +
+                            " | Lỗi: " +
+                            failed;
+
+                    }
+
+
+                    alert(
+                        "Đã xử lý xong QR hàng loạt.\n\n" +
+                        "Tạo mới: " +
+                        created +
+                        "\n" +
+                        "Đã có sẵn: " +
+                        existed +
+                        "\n" +
+                        "Lỗi: " +
+                        failed
+                    );
+
+
+                    /*
+                     * Tải lại danh sách để QR xuất hiện
+                     * trong bảng.
+                     */
+                    if (
+                        typeof loadQrBatchList ===
+                        "function"
+                    ) {
+
+                        await loadQrBatchList();
+
+                    }
+
+                }
+                catch (error) {
+
+                    console.error(
+                        "QR BATCH CREATE ERROR:",
+                        error
+                    );
+
+
+                    if (status) {
+
+                        status.className =
+                            "status error";
+
+                        status.textContent =
+                            "Lỗi tạo QR: " +
+                            (
+                                error.message ||
+                                error
+                            );
+
+                    }
+
+
+                    alert(
+                        "Lỗi tạo QR hàng loạt:\n\n" +
+                        (
+                            error.message ||
+                            error
+                        )
+                    );
+
+                }
+                finally {
+
+                    if (button) {
+
+                        button.disabled = false;
+
+                        button.textContent =
+                            button.dataset.oldText ||
+                            "⚡ Tạo QR hàng loạt";
+
+                    }
+
+                }
+            }
+
+            /*
+             * ==========================================================
+             * GẮN CLICK CHO NÚT
+             * ==========================================================
+             */
+
+            document.addEventListener(
+                "DOMContentLoaded",
+                function() {
+
+                    const button =
+                        document.getElementById(
+                            "btnQrBatchCreateAll"
+                        );
+
+
+                    if (!button) {
+
+                        console.error(
+                            "QR BATCH: KHÔNG tìm thấy btnQrBatchCreateAll"
+                        );
+
+                        return;
+                    }
+
+
+                    /*
+                     * Không bind nhiều lần.
+                     */
+
+                    if (
+                        button.dataset.qrBatchCreateBound ===
+                        "1"
+                    ) {
+
+                        return;
+                    }
+
+
+                    button.dataset.qrBatchCreateBound =
+                        "1";
+
+
+                    button.addEventListener(
+                        "click",
+                        function(event) {
+
+                            event.preventDefault();
+
+                            console.log(
+                                "QR BATCH: CLICK NÚT TẠO QR HÀNG LOẠT"
+                            );
+
+                            createQrBatchAll();
+
+                        }
+                    );
+
+
+                    console.log(
+                        "QR BATCH: nút Tạo QR hàng loạt đã sẵn sàng."
+                    );
+
+                }
+            );
+            /*
+            * ==========================================================
+            * LỌC DANH SÁCH QR BATCH
+            * ==========================================================
+            */
+            /* ==========================================================
+            * HIỂN THỊ DANH SÁCH QR BATCH
+            * ========================================================== */
+
+            function renderQrBatchTable(items, page = 1, pageSize = 20) {
+
+                const tbody =
+                    document.getElementById("qrBatchTableBody");
+
+                if (!tbody) {
+                    console.error(
+                        "QR BATCH: Không tìm thấy qrBatchTableBody"
+                    );
+                    return;
+                }
+
+                tbody.innerHTML = "";
+
+                if (!Array.isArray(items) || items.length === 0) {
+
+                    tbody.innerHTML = `
+                                    <tr>
+                                        <td colspan="8"
+                                            style="
+                                                padding:40px;
+                                                text-align:center;
+                                                color:#6b7280;
+                                            ">
+                                            Không có đối tượng.
+                                        </td>
+                                    </tr>
+                                `;
+
+                    return;
+                }
+
+                items.forEach(function(item, index) {
+
+                    /*
+                     * STT phải tính theo trang.
+                     *
+                     * Trang 1:
+                     * 1 -> 20
+                     *
+                     * Trang 2:
+                     * 21 -> 40
+                     */
+                    const stt =
+                        ((page - 1) * pageSize) +
+                        index +
+                        1;
+
+
+                    const code =
+                        item.assetItemCode ??
+                        item.AssetItemCode ??
+                        item.objectCode ??
+                        item.ObjectCode ??
+                        item.code ??
+                        item.Code ??
+                        "";
+
+                    const name =
+                        item.remarkedName ??
+                        item.RemarkedName ??
+                        item.assetName ??
+                        item.AssetName ??
+                        item.objectName ??
+                        item.ObjectName ??
+                        item.name ??
+                        item.Name ??
+                        "";
+
+                    const serial =
+                        item.serialNumber ??
+                        item.SerialNumber ??
+                        item.serial ??
+                        item.Serial ??
+                        "";
+
+                    const category =
+                        item.assetClassName ??
+                        item.AssetClassName ??
+                        item.categoryName ??
+                        item.CategoryName ??
+                        item.category ??
+                        item.Category ??
+                        item.assetTypeName ??
+                        item.AssetTypeName ??
+                        "";
+
+                    /*
+                     * Controller hiện tại trả về qrText
+                     */
+                    const qrCode =
+                        item.qrText ??
+                        item.QrText ??
+                        item.qrCode ??
+                        item.QrCode ??
+                        item.QRCode ??
+                        item.qrValue ??
+                        item.QrValue ??
+                        item.codeQr ??
+                        item.CodeQr ??
+                        "";
+
+                    const hasQr =
+                        String(qrCode).trim() !== "";
+
+                    const tr =
+                        document.createElement("tr");
+
+                    tr.style.borderBottom =
+                        "1px solid #e5e7eb";
+
+                    tr.innerHTML = `
+                                    <td style="
+                                        padding:12px;
+                                        text-align:center;
+                                    ">
+                                        ${stt}
+                                    </td>
+
+                                    <td style="
+                                        padding:12px;
+                                        font-weight:600;
+                                    ">
+                                        ${escapeHtml(code)}
+                                    </td>
+
+                                    <td style="
+                                        padding:12px;
+                                    ">
+                                        ${escapeHtml(name)}
+                                    </td>
+
+                                    <td style="
+                                        padding:12px;
+                                    ">
+                                        ${escapeHtml(serial)}
+                                    </td>
+
+                                    <td style="
+                                        padding:12px;
+                                    ">
+                                        ${escapeHtml(category)}
+                                    </td>
+
+                                    <td style="
+                                        padding:12px;
+                                        text-align:center;
+                                    ">
+                                        ${hasQr
+                            ? `
+                                                    <span style="
+                                                        display:inline-block;
+                                                        padding:5px 10px;
+                                                        border-radius:20px;
+                                                        background:#dcfce7;
+                                                        color:#166534;
+                                                        font-size:13px;
+                                                        font-weight:bold;
+                                                    ">
+                                                        Đã có QR
+                                                    </span>
+                                                `
+                            : `
+                                                    <span style="
+                                                        display:inline-block;
+                                                        padding:5px 10px;
+                                                        border-radius:20px;
+                                                        background:#fef3c7;
+                                                        color:#92400e;
+                                                        font-size:13px;
+                                                        font-weight:bold;
+                                                    ">
+                                                        Chưa có QR
+                                                    </span>
+                                                `
+                        }
+                                    </td>
+
+                                    <td style="
+                                        padding:12px;
+                                        text-align:center;
+                                    ">
+                                        ${hasQr
+                            ? `
+                                                    <div style="
+                                                        display:flex;
+                                                        flex-direction:column;
+                                                        align-items:center;
+                                                        gap:6px;
+                                                    ">
+
+                                                        <div
+                                                            id="qr-preview-${page}-${index}"
+                                                            style="
+                                                                display:inline-flex;
+                                                                padding:8px;
+                                                                background:white;
+                                                                border:1px solid #e5e7eb;
+                                                                border-radius:8px;
+                                                            ">
+                                                        </div>
+
+                                                        <div style="
+                                                            font-size:11px;
+                                                            color:#6b7280;
+                                                            word-break:break-all;
+                                                            max-width:190px;
+                                                        ">
+                                                            ${escapeHtml(qrCode)}
+                                                        </div>
+
+                                                    </div>
+                                                `
+                            : `
+                                                    <span style="
+                                                        color:#9ca3af;
+                                                    ">
+                                                        Chưa có
+                                                    </span>
+                                                `
+                        }
+                                    </td>
+
+                                    <td style="
+                                        padding:12px;
+                                        text-align:center;
+                                    ">
+                                        ${hasQr
+                            ? `
+                                                    <button
+                                                        type="button"
+                                                        class="small-btn btn-use"
+                                                        onclick="showBatchQr('${escapeHtml(
+                                String(qrCode).replace(
+                                    /'/g,
+                                    "\\'"
+                                )
+                            )}')">
+                                                        Xem QR
+                                                    </button>
+                                                `
+                            : `
+                                                    <button
+                                                        type="button"
+                                                        class="small-btn btn-use"
+                                                        onclick="createSingleBatchQr(
+                                                            '${escapeHtml(
+                                String(code).replace(
+                                    /'/g,
+                                    "\\'"
+                                )
+                            )}',
+                                                            '${escapeHtml(
+                                String(name).replace(
+                                    /'/g,
+                                    "\\'"
+                                )
+                            )}'
+                                                        )">
+                                                        Tạo QR
+                                                    </button>
+                                                `
+                        }
+                                    </td>
+                                `;
+
+                    tbody.appendChild(tr);
+
+
+                    /*
+                     * Vẽ QR
+                     */
+                    if (
+                        hasQr &&
+                        typeof QRCode !== "undefined"
+                    ) {
+
+                        const qrElement =
+                            document.getElementById(
+                                "qr-preview-" +
+                                page +
+                                "-" +
+                                index
+                            );
+
+                        if (qrElement) {
+
+                            try {
+
+                                new QRCode(
+                                    qrElement,
+                                    {
+                                        text: String(qrCode),
+                                        width: 90,
+                                        height: 90
+                                    }
+                                );
+
+                            }
+                            catch (error) {
+
+                                console.error(
+                                    "Không tạo được QR preview:",
+                                    error
+                                );
+
+                            }
+                        }
+                    }
+
+                });
+
+                console.log(
+                    "QR BATCH: Đã render",
+                    items.length,
+                    "đối tượng.",
+                    "Trang:",
+                    page
+                );
+            }
+
+            let qrBatchCurrentPage = 1;
+            const qrBatchPageSize = 20;
+
+            async function loadQrBatchPage(page = 1) {
+
+                const database =
+                    localStorage.getItem(
+                        "parentControlAssetQrCurrentDatabase"
+                    );
+
+                if (!database) {
+
+                    console.warn(
+                        "QR BATCH: Chưa chọn Data SMILE."
+                    );
+
+                    const tbody =
+                        document.getElementById(
+                            "qrBatchTableBody"
+                        );
+
+                    if (tbody) {
+
+                        tbody.innerHTML = `
+                            <tr>
+                                <td colspan="8"
+                                    style="
+                                        padding:40px;
+                                        text-align:center;
+                                        color:#6b7280;
+                                    ">
+                                    Vui lòng chọn Data SMILE trước.
+                                </td>
+                            </tr>
+                        `;
+                    }
+
+                    return;
+                }
+
+                if (page < 1) {
+                    page = 1;
+                }
+
+                console.log(
+                    "=== QR BATCH: TẢI TRANG ==="
+                );
+
+                console.log(
+                    "Database:",
+                    database
+                );
+
+                console.log(
+                    "Page:",
+                    page
+                );
+
+                console.log(
+                    "PageSize:",
+                    qrBatchPageSize
+                );
+
+
+                const url =
+                    "/api/assetqr/list" +
+                    "?database=" +
+                    encodeURIComponent(database) +
+                    "&page=" +
+                    page +
+                    "&pageSize=" +
+                    qrBatchPageSize;
+
+
+                console.log(
+                    "Request:",
+                    url
+                );
+
+
+                const tbody =
+                    document.getElementById(
+                        "qrBatchTableBody"
+                    );
+
+                if (tbody) {
+
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="8"
+                                style="
+                                    padding:40px;
+                                    text-align:center;
+                                    color:#6b7280;
+                                ">
+                                Đang tải danh sách...
+                            </td>
+                        </tr>
+                    `;
+                }
+
+
+                try {
+
+                    const response =
+                        await fetch(url, {
+                            method: "GET",
+                            cache: "no-store"
+                        });
+
+
+                    console.log(
+                        "HTTP:",
+                        response.status
+                    );
+
+
+                    const data =
+                        await response.json();
+
+
+                    console.log(
+                        "QR BATCH: Response:",
+                        data
+                    );
+
+
+                    if (!response.ok ||
+                        !data.success) {
+
+                        throw new Error(
+                            data.message ||
+                            "Không tải được danh sách."
+                        );
+                    }
+
+
+                    /*
+                     * Lưu trang hiện tại
+                     */
+                    qrBatchCurrentPage =
+                        data.page || page;
+
+
+                    /*
+                     * Render 20 dòng
+                     */
+                    renderQrBatchTable(
+                        data.items || [],
+                        data.page || page,
+                        data.pageSize || qrBatchPageSize
+                    );
+
+
+                    /*
+                     * Render thông tin tổng số
+                     */
+                    renderQrBatchPagination(data);
+
+
+                }
+                catch (error) {
+
+                    console.error(
+                        "QR BATCH: Lỗi tải danh sách:",
+                        error
+                    );
+
+
+                    if (tbody) {
+
+                        tbody.innerHTML = `
+                            <tr>
+                                <td colspan="8"
+                                    style="
+                                        padding:40px;
+                                        text-align:center;
+                                        color:#dc2626;
+                                    ">
+                                    Không tải được danh sách:
+                                    ${escapeHtml(
+                            error.message ||
+                            "Lỗi không xác định"
+                        )}
+                                </td>
+                            </tr>
+                        `;
+                    }
+                }
+            }
+            /* ==========================================================
+             * THỐNG KÊ QR
+             * ========================================================== */
+
+            function updateQrBatchStatistics(items) {
+
+                const totalElement =
+                    document.getElementById("qrBatchTotal");
+
+                const createdElement =
+                    document.getElementById("qrBatchCreated");
+
+                const missingElement =
+                    document.getElementById("qrBatchMissing");
+
+                const list =
+                    Array.isArray(items)
+                        ? items
+                        : [];
+
+                let created = 0;
+
+                list.forEach(function(item) {
+
+                    const qrCode =
+                        item.qrCode ??
+                        item.QrCode ??
+                        item.QRCode ??
+                        item.qrValue ??
+                        item.QrValue ??
+                        item.codeQr ??
+                        item.CodeQr ??
+                        "";
+
+                    if (String(qrCode).trim() !== "") {
+                        created++;
+                    }
+
+                });
+
+                const missing =
+                    list.length - created;
+
+                if (totalElement) {
+                    totalElement.textContent =
+                        list.length;
+                }
+
+                if (createdElement) {
+                    createdElement.textContent =
+                        created;
+                }
+
+                if (missingElement) {
+                    missingElement.textContent =
+                        missing;
+                }
+
+                console.log(
+                    "QR BATCH STATISTICS:",
+                    {
+                        total: list.length,
+                        created: created,
+                        missing: missing
+                    }
+                );
+            }
+
+
+            /* ==========================================================
+             * XEM QR
+             * ========================================================== */
+
+            function showBatchQr(qrCode) {
+
+                if (!qrCode) {
+                    return;
+                }
+
+                const container =
+                    document.getElementById("generatedQrCode");
+
+                const resultCard =
+                    document.getElementById("qrResultCard");
+
+                const codeText =
+                    document.getElementById("generatedQrCodeText");
+
+                if (!container) {
+                    return;
+                }
+
+                container.innerHTML = "";
+
+                new QRCode(
+                    container,
+                    {
+                        text: qrCode,
+                        width: 220,
+                        height: 220
+                    }
+                );
+
+                if (codeText) {
+                    codeText.textContent = qrCode;
+                }
+
+                if (resultCard) {
+                    resultCard.style.display = "block";
+                }
+            }
+
+
+            /* ==========================================================
+             * TẠO QR CHO 1 DÒNG
+             * ========================================================== */
+
+            
+async function createSingleBatchQr(code, name) {
+
+    if (!code) {
+        alert("Đối tượng chưa có mã.");
+        return;
+    }
+
+    /*
+     * =====================================================
+     * LẤY DATA SMILE HIỆN TẠI
+     * =====================================================
+     */
+
+    let database = "";
+
+    if (typeof getCurrentDatabase === "function") {
+        database =
+            getCurrentDatabase() || "";
+    }
+
+    database = database.trim();
+
+    /*
+     * Nếu hàm getCurrentDatabase() không trả về,
+     * lấy trực tiếp Data đang lưu trong localStorage.
+     */
+
+    if (!database) {
+
+        database =
+            localStorage.getItem(
+                "parentControlAssetQrCurrentDatabase"
+            ) || "";
+    }
+
+    database = database.trim();
+
+
+    console.log(
+        "CREATE SINGLE QR - Database:",
+        database
+    );
+
+
+    if (!database) {
+
+        alert(
+            "Bạn chưa chọn Data SMILE.\n\n" +
+            "Hãy chọn Data SMILE trước khi tạo QR."
+        );
+
+        return;
+    }
+
+
+    /*
+     * =====================================================
+     * TẠO QR
+     * =====================================================
+     */
+
+    try {
+
+        const response =
+            await fetch(
+                "/api/assetqr/create?database=" +
+                encodeURIComponent(database),
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        objectType: "asset",
+                        objectCode: code,
+                        objectName: name || ""
+                    })
+                }
+            );
+
+
+        console.log(
+            "CREATE SINGLE QR HTTP:",
+            response.status
+        );
+
+
+        const data =
+            await response.json();
+
+
+        console.log(
+            "CREATE SINGLE QR RESPONSE:",
+            data
+        );
+
+
+        /*
+         * =================================================
+         * KIỂM TRA API
+         * =================================================
+         */
+
+        if (!response.ok ||
+            !data.success) {
+
+            throw new Error(
+                data.message ||
+                "Không tạo được QR."
+            );
+        }
+
+
+        /*
+         * =================================================
+         * THÔNG BÁO
+         * =================================================
+         */
+
+        if (data.alreadyExists) {
+
+            alert(
+                "Đối tượng " +
+                code +
+                " đã có mã QR."
+            );
+
+        }
+        else {
+
+            alert(
+                "Đã tạo QR cho " +
+                code
+            );
+        }
+
+
+        /*
+         * =================================================
+         * TẢI LẠI DANH SÁCH
+         * =================================================
+         */
+
+        await loadQrBatchList(
+            window.qrBatchCurrentPage || 1
+        );
+
+    }
+    catch (error) {
+
+        console.error(
+            "CREATE SINGLE QR ERROR:",
+            error
+        );
+
+
+        alert(
+            "Không tạo được QR:\n" +
+            error.message
+        );
+    }
+}
+
+
+    </script>
+
+
+</body>
+
+</html>

@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="ParentControl.Agent/ParentControl.Agent.csproj" Id="417e14d3-aa8c-44f0-887c-56d92b065714" />
+  <Project Path="ParentControl.Web/ParentControl.Web.csproj" />
+</Solution>

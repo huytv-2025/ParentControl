@@ -1,0 +1,188 @@
+﻿<div id="assetQrLiquidation">
+
+    <!-- ========== TSCĐ ========== -->
+    <div id="assetLiquidationFilter" style="display:none;">
+
+        <div class="card">
+            <div class="card-title">📦 Thanh lý / Kiểm kê TSCĐ</div>
+            <div class="card-subtitle">Chọn Bộ phận + Kỳ để tải danh sách tài sản</div>
+
+            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; align-items:end;">
+                <div class="form-group" style="margin:0;">
+                    <label>Bộ phận</label>
+                    <select id="liquidationDepartment" class="form-control">
+                        <option value="">-- Tất cả bộ phận --</option>
+                    </select>
+                </div>
+
+                <div class="form-group" style="margin:0;">
+                    <label>Kỳ (YYYYMM)</label>
+                    <input type="text" id="liquidationPeriod" class="form-control"
+                           maxlength="6" inputmode="numeric" placeholder="Ví dụ: 202608" />
+                </div>
+
+                <div class="form-group" style="margin:0;">
+                    <label>Tìm kiếm</label>
+                    <div style="display:flex; gap:8px;">
+                        <input type="text" id="liquidationSearch" class="form-control"
+                               placeholder="Mã hoặc tên..." autocomplete="off" />
+                        <button type="button" id="btnLiquidationSearch" class="btn btn-primary">Tìm</button>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin:0;">
+                    <label>&nbsp;</label>
+                    <button type="button" id="btnLiquidationScan" class="btn btn-primary" style="width:100%;">
+                        📷 Quét QR
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Khung hiển thị QR quét -->
+        <div id="liquidationScanPanel" style="display:none; margin-top:20px; padding:20px; border:1px solid #e5e7eb; border-radius:14px; background:#f9fafb;">
+            <h3 style="margin-top:0;">Quét QR bằng điện thoại</h3>
+            <div id="liquidationScanStatus" class="status info" style="display:block; margin-bottom:15px;">
+                Đang tạo phiên quét...
+            </div>
+            <div id="liquidationScanQr" style="display:flex; justify-content:center; align-items:center; min-height:250px; background:white; border-radius:12px; padding:20px;"></div>
+            <div id="liquidationScanUrl" style="margin-top:15px; word-break:break-all; font-size:13px; color:#6b7280; background:white; padding:12px; border-radius:8px; border:1px solid #e5e7eb;"></div>
+            <button type="button" id="btnCancelLiquidationScan" class="btn btn-secondary" style="margin-top:15px;">
+                Hủy quét
+            </button>
+        </div>
+        <!-- Thống kê -->
+        <div class="overview-grid" style="margin:18px 0;">
+            <div class="overview-card">
+                <div class="overview-label">Tổng số</div>
+                <div id="liquidationTotal" class="overview-value">0</div>
+            </div>
+            <div class="overview-card">
+                <div class="overview-label">Đã quét</div>
+                <div id="liquidationScanned" class="overview-value">0</div>
+            </div>
+            <div class="overview-card">
+                <div class="overview-label">Chưa quét</div>
+                <div id="liquidationRemaining" class="overview-value">0</div>
+            </div>
+        </div>
+
+        <!-- Bảng TSCĐ (đã thêm cột QR) -->
+        <div class="card">
+            <div class="card-title">Danh sách TSCĐ</div>
+            <div style="overflow-x:auto;">
+                <table style="width:100%; border-collapse:collapse; min-width:1000px;">
+                    <thead>
+                        <tr style="background:#f8fafc;">
+                            <th style="padding:12px; text-align:center;">#</th>
+                            <th style="padding:12px;">Mã</th>
+                            <th style="padding:12px;">Tên</th>
+                            <th style="padding:12px;">Serial</th>
+                            <th style="padding:12px;">Bộ phận</th>
+                            <th style="padding:12px;">Vị trí</th>
+                            <th style="padding:12px; text-align:right;">SL sổ</th>
+                            <th style="padding:12px; text-align:center;">SL kiểm kê</th>
+                            <th style="padding:12px; text-align:center;">QR</th>
+                            <th style="padding:12px; text-align:center;">Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody id="assetLiquidationTableBody">
+                        <tr>
+                            <td colspan="10" style="padding:40px; text-align:center; color:#6b7280;">
+                                Nhập Kỳ kiểm kê để tải dữ liệu.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== HÀNG HÓA ========== -->
+    <div id="inventoryLiquidationSection" style="display:none;">
+
+        <div class="card">
+            <div class="card-title">📦 Kiểm kê / Thanh lý Hàng hóa</div>
+            <div class="card-subtitle">Chọn Kỳ và Kho để tải tồn cuối kỳ</div>
+
+            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; align-items:end;">
+                <div class="form-group" style="margin:0;">
+                    <label>Kỳ</label>
+                    <select id="inventoryPeriod" class="form-control">
+                        <option value="">-- Chọn kỳ --</option>
+                    </select>
+                </div>
+
+                <div class="form-group" style="margin:0;">
+                    <label>Kho</label>
+                    <select id="inventoryWarehouse" class="form-control" disabled>
+                        <option value="">-- Chọn kho --</option>
+                    </select>
+                </div>
+
+                <div class="form-group" style="margin:0;">
+                    <label>Tìm mã hàng</label>
+                    <input type="text" id="inventorySearch" class="form-control" placeholder="Mã hàng..." />
+                </div>
+
+                <div class="form-group" style="margin:0;">
+                    <label>&nbsp;</label>
+                    <button type="button" id="btnInventoryLoad" class="btn btn-primary" style="width:100%;">
+                        📋 Tải danh sách
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Thống kê Hàng hóa -->
+        <div class="overview-grid" style="margin:18px 0;">
+            <div class="overview-card">
+                <div class="overview-label">Tổng mặt hàng</div>
+                <div id="inventoryTotalItems" class="overview-value">0</div>
+            </div>
+            <div class="overview-card">
+                <div class="overview-label">Tổng tồn sổ</div>
+                <div id="inventoryTotalBook" class="overview-value">0</div>
+            </div>
+            <div class="overview-card">
+                <div class="overview-label">Đã kiểm kê</div>
+                <div id="inventoryCountedItems" class="overview-value">0</div>
+            </div>
+            <div class="overview-card">
+                <div class="overview-label">Chênh lệch</div>
+                <div id="inventoryDifference" class="overview-value">0</div>
+            </div>
+        </div>
+
+        <!-- Bảng Hàng hóa -->
+        <div class="card">
+            <div class="card-title">Danh sách hàng hóa</div>
+            <div style="overflow-x:auto;">
+                <table style="width:100%; border-collapse:collapse; min-width:960px;">
+                    <thead>
+                        <tr style="background:#f8fafc;">
+                            <th style="padding:12px; text-align:center; width:40px;">#</th>
+                            <th style="padding:12px;">Kỳ</th>
+                            <th style="padding:12px;">Kho</th>
+                            <th style="padding:12px;">Mã hàng</th>
+                            <th style="padding:12px;">Tên hàng</th>
+                            <th style="padding:12px;">ĐVT</th>
+                            <th style="padding:12px; text-align:right;">Tồn cuối</th>
+                            <th style="padding:12px; text-align:center;">Số kiểm kê</th>
+                            <th style="padding:12px; text-align:right;">Chênh lệch</th>
+                            <th style="padding:12px; text-align:center; width:90px;">QR</th>
+                            <th style="padding:12px; text-align:center;">Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventoryTableBody">
+                        <tr>
+                            <td colspan="11" style="padding:40px; text-align:center; color:#6b7280;">
+                                Chọn Kỳ và Kho rồi bấm Tải danh sách
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>

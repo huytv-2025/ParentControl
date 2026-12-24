@@ -1,0 +1,574 @@
+﻿<Window x:Class="ParentControl.Agent.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="ParentControl Agent"
+        Loaded="MainWindow_Loaded"
+        WindowState="Maximized"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Topmost="True"
+        Background="#F4F6F8">
+
+    <Grid>
+
+        <!-- ================================================= -->
+        <!-- NỀN CHÍNH -->
+        <!-- ================================================= -->
+
+        <Border Background="#F4F6F8">
+
+            <Grid>
+
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="0.95*"/>
+                    <RowDefinition Height="1.25*"/>
+                    <RowDefinition Height="0.65*"/>
+                </Grid.RowDefinitions>
+
+
+                <!-- ================================================= -->
+                <!-- NÚT X -->
+                <!-- ================================================= -->
+
+                <Button
+                    x:Name="btnClose"
+                    Content="✕"
+                    Width="55"
+                    Height="55"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Top"
+                    Margin="25,25,0,0"
+                    FontSize="28"
+                    FontWeight="Bold"
+                    Foreground="#6B7280"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    Cursor="Hand"
+                    Click="BtnClose_Click"
+                    Panel.ZIndex="100">
+
+                    <Button.Template>
+                        <ControlTemplate TargetType="{x:Type Button}">
+                            <Border
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="12">
+
+                                <ContentPresenter
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"/>
+
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+
+                </Button>
+
+
+                <!-- ================================================= -->
+                <!-- HEADER -->
+                <!-- ================================================= -->
+
+                <StackPanel
+                    Grid.Row="0"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Margin="20,25,20,0">
+
+                    <TextBlock
+                        Text="⚠"
+                        FontSize="62"
+                        HorizontalAlignment="Center"
+                        Foreground="#DC2626"
+                        TextAlignment="Center"/>
+
+                    <TextBlock
+                        Text="THÔNG BÁO"
+                        FontSize="44"
+                        FontWeight="Bold"
+                        Foreground="#DC2626"
+                        HorizontalAlignment="Center"
+                        TextAlignment="Center"
+                        Margin="0,2,0,0"/>
+
+                    <TextBlock
+                        Text="Vui lòng chú ý đến thông báo"
+                        FontSize="21"
+                        Foreground="#6B7280"
+                        HorizontalAlignment="Center"
+                        TextAlignment="Center"
+                        Margin="0,8,0,0"/>
+
+                </StackPanel>
+
+
+                <!-- ================================================= -->
+                <!-- NỘI DUNG -->
+                <!-- ================================================= -->
+
+                <Grid
+                    Grid.Row="1"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+
+                    <Border
+                        Width="1000"
+                        Height="350"
+                        Background="White"
+                        CornerRadius="35"
+                        Padding="55"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        BorderBrush="#E5E7EB"
+                        BorderThickness="1">
+
+                        <Border.Effect>
+                            <DropShadowEffect
+                                BlurRadius="35"
+                                ShadowDepth="6"
+                                Opacity="0.18"/>
+                        </Border.Effect>
+
+
+                        <Grid>
+
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+
+                            <!-- ================================================= -->
+                            <!-- TITLE -->
+                            <!-- ================================================= -->
+
+                            <TextBlock
+                                x:Name="txtTitle"
+                                Grid.Row="0"
+                                Text="THÔNG BÁO"
+                                FontSize="44"
+                                FontWeight="Bold"
+                                Foreground="#111827"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                TextAlignment="Center"
+                                TextWrapping="Wrap"/>
+
+
+                            <!-- ================================================= -->
+                            <!-- COUNTDOWN -->
+                            <!-- ================================================= -->
+
+                            <TextBlock
+                                x:Name="txtCountdown"
+                                Grid.Row="1"
+                                Text="00:00"
+                                FontSize="48"
+                                FontWeight="Bold"
+                                Foreground="#DC2626"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                TextAlignment="Center"
+                                Margin="0,12,0,12"
+                                Visibility="Collapsed"/>
+
+
+                            <!-- ================================================= -->
+                            <!-- BODY -->
+                            <!-- ================================================= -->
+
+                            <TextBlock
+                                x:Name="txtBody"
+                                Grid.Row="2"
+                                Text="Bạn có một cảnh báo mới."
+                                FontSize="34"
+                                FontWeight="SemiBold"
+                                Foreground="#374151"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                TextAlignment="Center"
+                                TextWrapping="Wrap"
+                                Margin="20,10,20,10"/>
+
+
+                            <!-- ================================================= -->
+                            <!-- VIDEO -->
+                            <!-- ================================================= -->
+
+                            <MediaElement
+                                x:Name="videoPlayer"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Width="1000"
+                                Height="700"
+                                Stretch="Uniform"
+                                Visibility="Collapsed"
+                                LoadedBehavior="Manual"
+                                UnloadedBehavior="Stop"
+                                MediaOpened="VideoPlayer_MediaOpened"
+                                MediaFailed="VideoPlayer_MediaFailed"
+                                MediaEnded="VideoPlayer_MediaEnded"/>
+
+                        </Grid>
+
+                    </Border>
+
+                </Grid>
+
+
+                <!-- ================================================= -->
+                <!-- BUTTONS -->
+                <!-- ================================================= -->
+
+                <StackPanel
+                    Grid.Row="2"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Top"
+                    Margin="20,15,20,0">
+
+
+                    <!-- ================================================= -->
+                    <!-- ĐỌC -->
+                    <!-- ================================================= -->
+
+                    <Button
+                        x:Name="btnRead"
+                        Content="🔊  ĐỌC THÔNG BÁO"
+                        Width="300"
+                        Height="75"
+                        Margin="12"
+                        FontSize="23"
+                        FontWeight="Bold"
+                        Foreground="White"
+                        Background="#2563EB"
+                        BorderThickness="0"
+                        Cursor="Hand"
+                        Click="BtnRead_Click">
+
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+
+                                <Border
+                                    Background="{TemplateBinding Background}"
+                                    CornerRadius="20">
+
+                                    <ContentPresenter
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"/>
+
+                                </Border>
+
+                            </ControlTemplate>
+                        </Button.Template>
+
+                    </Button>
+
+
+                    <!-- ================================================= -->
+                    <!-- DỪNG -->
+                    <!-- ================================================= -->
+
+                    <Button
+                        x:Name="btnStop"
+                        Content="🔇  DỪNG ĐỌC"
+                        Width="260"
+                        Height="75"
+                        Margin="12"
+                        FontSize="23"
+                        FontWeight="Bold"
+                        Foreground="White"
+                        Background="#F59E0B"
+                        BorderThickness="0"
+                        Cursor="Hand"
+                        Click="BtnStop_Click">
+
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+
+                                <Border
+                                    Background="{TemplateBinding Background}"
+                                    CornerRadius="20">
+
+                                    <ContentPresenter
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"/>
+
+                                </Border>
+
+                            </ControlTemplate>
+                        </Button.Template>
+
+                    </Button>
+
+                </StackPanel>
+
+            </Grid>
+
+        </Border>
+
+
+        <!-- ================================================= -->
+        <!-- VIDEO FULL SCREEN -->
+        <!-- ================================================= -->
+
+        <Border
+            x:Name="videoPanel"
+            Background="Black"
+            HorizontalAlignment="Stretch"
+            VerticalAlignment="Stretch"
+            Visibility="Collapsed"
+            Panel.ZIndex="9000">
+
+            <Grid>
+
+                <MediaElement
+                    x:Name="videoPlayerFull"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Stretch="Uniform"/>
+
+            </Grid>
+
+        </Border>
+
+
+        <!-- ================================================= -->
+        <!-- CAMERA FULL SCREEN -->
+        <!-- ================================================= -->
+
+        <Border
+            x:Name="cameraPanel"
+            Background="Black"
+            HorizontalAlignment="Stretch"
+            VerticalAlignment="Stretch"
+            Visibility="Collapsed"
+            Panel.ZIndex="10000">
+
+            <Grid>
+
+
+                <!-- ================================================= -->
+                <!-- CAMERA LOCAL -->
+                <!-- ================================================= -->
+
+                <Image
+                    x:Name="cameraImage"
+                    Stretch="Uniform"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"/>
+
+
+                <!-- ================================================= -->
+                <!-- CAMERA STATUS -->
+                <!-- ================================================= -->
+
+                <Border
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Top"
+                    Margin="0,30,0,0"
+                    Padding="25,12"
+                    Background="#CC000000"
+                    CornerRadius="15"
+                    Panel.ZIndex="10001">
+
+                    <TextBlock
+                        x:Name="txtCameraStatus"
+                        Text="📷 Camera đang hoạt động"
+                        Foreground="White"
+                        FontSize="30"
+                        FontWeight="Bold"/>
+
+                </Border>
+
+
+                <!-- ================================================= -->
+                <!-- CAMERA TỪ ĐIỆN THOẠI -->
+                <!-- ================================================= -->
+
+                <Border
+                    x:Name="remoteCameraPanel"
+                    Width="450"
+                    Height="300"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Bottom"
+                    Margin="0,0,30,145"
+                    Background="#111827"
+                    CornerRadius="15"
+                    Panel.ZIndex="10002"
+                    Visibility="Collapsed">
+
+                    <Grid>
+
+                        <Image
+                            x:Name="remoteCameraImage"
+                            Stretch="Uniform"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"/>
+
+                        <Border
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Top"
+                            Background="#AA000000"
+                            CornerRadius="8"
+                            Margin="10">
+
+                            <TextBlock
+                                Text="📱 Điện thoại"
+                                Foreground="White"
+                                FontSize="18"
+                                FontWeight="Bold"
+                                Padding="10,6"/>
+
+                        </Border>
+
+                    </Grid>
+
+                </Border>
+
+
+                <!-- ================================================= -->
+                <!-- WEBRTC TRẠNG THÁI -->
+                <!-- TỰ ĐỘNG HIỂN THỊ KHI CUỘC GỌI XUẤT HIỆN -->
+                <!-- ================================================= -->
+
+                <StackPanel
+                    x:Name="webRtcControls"
+                    Orientation="Vertical"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Bottom"
+                    Margin="0,0,0,155"
+                    Panel.ZIndex="10003"
+                    Visibility="Collapsed">
+
+
+                    <!-- ================================================= -->
+                    <!-- TRẠNG THÁI CUỘC GỌI -->
+                    <!-- ================================================= -->
+
+                    <Border
+                        Background="#CC000000"
+                        CornerRadius="15"
+                        Padding="25,12"
+                        HorizontalAlignment="Center"
+                        Margin="0,0,0,12">
+
+                        <TextBlock
+                            x:Name="txtWebRtcStatus"
+                            Text="📹 ĐANG KẾT NỐI..."
+                            Foreground="White"
+                            FontSize="24"
+                            FontWeight="Bold"
+                            HorizontalAlignment="Center"/>
+
+                    </Border>
+
+
+                    <!-- ================================================= -->
+                    <!-- TRẠNG THÁI MICROPHONE + LOA -->
+                    <!-- KHÔNG CÒN NÚT BẤM -->
+                    <!-- ================================================= -->
+
+                    <StackPanel
+                        Orientation="Horizontal"
+                        HorizontalAlignment="Center">
+
+
+                        <!-- ================================================= -->
+                        <!-- MICROPHONE -->
+                        <!-- ================================================= -->
+
+                        <Border
+                            Background="#2563EB"
+                            CornerRadius="18"
+                            Margin="8"
+                            Padding="28,16">
+
+                            <TextBlock
+                                x:Name="txtWebRtcMic"
+                                Text="🎤  ĐANG NÓI"
+                                Foreground="White"
+                                FontSize="22"
+                                FontWeight="Bold"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"/>
+
+                        </Border>
+
+
+                        <!-- ================================================= -->
+                        <!-- SPEAKER -->
+                        <!-- ================================================= -->
+
+                        <Border
+                            Background="#16A34A"
+                            CornerRadius="18"
+                            Margin="8"
+                            Padding="28,16">
+
+                            <TextBlock
+                                x:Name="txtWebRtcSpeaker"
+                                Text="🔊  ĐANG NGHE"
+                                Foreground="White"
+                                FontSize="22"
+                                FontWeight="Bold"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"/>
+
+                        </Border>
+
+                    </StackPanel>
+
+                </StackPanel>
+
+
+                <!-- ================================================= -->
+                <!-- KẾT THÚC CAMERA -->
+                <!-- ================================================= -->
+
+                <Button
+                    x:Name="btnEndCamera"
+                    Content="✕  KẾT THÚC CAMERA"
+                    Width="360"
+                    Height="90"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Bottom"
+                    Margin="0,0,0,50"
+                    FontSize="28"
+                    FontWeight="Bold"
+                    Foreground="White"
+                    Background="#DC2626"
+                    BorderThickness="0"
+                    Cursor="Hand"
+                    Visibility="Collapsed"
+                    Panel.ZIndex="10004"
+                    Click="BtnEndCamera_Click">
+
+                    <Button.Template>
+
+                        <ControlTemplate TargetType="Button">
+
+                            <Border
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="20">
+
+                                <ContentPresenter
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"/>
+
+                            </Border>
+
+                        </ControlTemplate>
+
+                    </Button.Template>
+
+                </Button>
+
+            </Grid>
+
+        </Border>
+
+    </Grid>
+
+</Window>

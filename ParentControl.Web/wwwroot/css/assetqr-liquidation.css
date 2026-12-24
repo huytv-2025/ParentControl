@@ -1,0 +1,463 @@
+/* =========================================================
+   ASSET QR - LIQUIDATION
+   CSS RIÊNG CHO TAB THANH LÝ
+   ========================================================= */
+
+#assetQrLiquidation {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+
+    /* =========================================================
+   HEADER
+   ========================================================= */
+
+    #assetQrLiquidation .liquidation-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+        #assetQrLiquidation .liquidation-header h2 {
+            margin: 0 0 6px 0;
+        }
+
+        #assetQrLiquidation .liquidation-header p {
+            margin: 0;
+            color: #666;
+        }
+
+
+    /* =========================================================
+   BỘ LỌC
+   ========================================================= */
+
+    #assetQrLiquidation .liquidation-filter {
+        display: grid;
+        grid-template-columns: minmax(180px, 220px) minmax(220px, 280px) minmax(250px, 1fr);
+        gap: 16px;
+        margin-bottom: 20px;
+    }
+
+
+    #assetQrLiquidation .liquidation-field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+
+        #assetQrLiquidation .liquidation-field label {
+            font-weight: 600;
+        }
+
+
+    /* =========================================================
+   THỐNG KÊ
+   ========================================================= */
+
+    #assetQrLiquidation .liquidation-statistics {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(160px, 1fr));
+        gap: 16px;
+        margin-bottom: 20px;
+    }
+
+
+    #assetQrLiquidation .liquidation-stat {
+        padding: 16px;
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        background: #fff;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+
+    #assetQrLiquidation .liquidation-stat-label {
+        font-size: 14px;
+        color: #666;
+    }
+
+
+    #assetQrLiquidation .liquidation-stat strong {
+        font-size: 26px;
+    }
+
+
+    /* =========================================================
+   KHU VỰC SCANNER
+   ========================================================= */
+
+    #assetQrLiquidation .liquidation-scanner {
+        margin-bottom: 20px;
+        padding: 16px;
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        background: #fff;
+    }
+
+
+    #assetQrLiquidation .liquidation-scanner-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+
+        #assetQrLiquidation .liquidation-scanner-header h3 {
+            margin: 0;
+        }
+
+
+    /* =========================================================
+   CAMERA
+   ========================================================= */
+
+    #assetQrLiquidation #liquidationScannerContainer {
+        margin-top: 16px;
+        width: 100%;
+        max-width: 600px;
+    }
+
+
+    #assetQrLiquidation #liquidationVideo {
+        width: 100%;
+        display: block;
+        border-radius: 10px;
+        background: #000;
+    }
+
+
+    /* =========================================================
+   TRẠNG THÁI QUÉT
+   ========================================================= */
+
+    #assetQrLiquidation .liquidation-scan-status {
+        margin-top: 12px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        background: #f5f5f5;
+        color: #555;
+    }
+
+
+    /* =========================================================
+   KẾT QUẢ QUÉT GẦN NHẤT
+   ========================================================= */
+
+    #assetQrLiquidation .liquidation-last-scan {
+        margin-bottom: 20px;
+        padding: 16px;
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        background: #fff;
+    }
+
+
+        #assetQrLiquidation .liquidation-last-scan h3 {
+            margin-top: 0;
+        }
+
+
+    /* =========================================================
+   DANH SÁCH
+   ========================================================= */
+
+    #assetQrLiquidation .liquidation-list {
+        margin-bottom: 20px;
+        padding: 16px;
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        background: #fff;
+    }
+
+
+    #assetQrLiquidation .liquidation-list-header {
+        margin-bottom: 12px;
+    }
+
+
+        #assetQrLiquidation .liquidation-list-header h3 {
+            margin: 0;
+        }
+
+
+    /* =========================================================
+   TABLE
+   ========================================================= */
+
+    #assetQrLiquidation table {
+        width: 100%;
+    }
+
+
+        #assetQrLiquidation table th {
+            white-space: nowrap;
+        }
+
+
+        #assetQrLiquidation table td {
+            vertical-align: middle;
+        }
+
+
+    /* =========================================================
+   ACTIONS
+   ========================================================= */
+
+    #assetQrLiquidation .liquidation-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+@media (max-width: 900px) {
+
+    #assetQrLiquidation .liquidation-filter {
+        grid-template-columns: 1fr;
+    }
+
+
+    #assetQrLiquidation .liquidation-statistics {
+        grid-template-columns: 1fr;
+    }
+
+
+    #assetQrLiquidation .liquidation-scanner-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+
+    #assetQrLiquidation .liquidation-actions {
+        flex-direction: column;
+    }
+}
+/* =========================================================
+   CHỌN LOẠI THANH LÝ
+   ========================================================= */
+
+#assetQrLiquidation .liquidation-type-selector {
+    max-width: 800px;
+    margin: 20px auto;
+    padding: 24px;
+    border: 1px solid #ddd;
+    border-radius: 14px;
+    background: #fff;
+}
+
+
+#assetQrLiquidation .liquidation-type-title {
+    text-align: center;
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 20px;
+}
+
+
+#assetQrLiquidation .liquidation-type-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(220px, 1fr));
+    gap: 20px;
+}
+
+
+#assetQrLiquidation .liquidation-type-card {
+    min-height: 170px;
+    padding: 24px;
+    border: 2px solid #ddd;
+    border-radius: 14px;
+    background: #fff;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+
+    #assetQrLiquidation .liquidation-type-card:hover {
+        transform: translateY(-2px);
+        border-color: #888;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+
+#assetQrLiquidation .liquidation-type-icon {
+    font-size: 42px;
+}
+
+
+#assetQrLiquidation .liquidation-type-name {
+    font-size: 22px;
+    font-weight: 700;
+}
+
+
+#assetQrLiquidation .liquidation-type-description {
+    font-size: 14px;
+    color: #777;
+}
+
+
+/* =========================================================
+   LOẠI ĐANG CHỌN
+   ========================================================= */
+
+#assetQrLiquidation .liquidation-selected-type {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 20px;
+    padding: 14px 18px;
+    border-radius: 10px;
+    background: #f5f5f5;
+}
+
+
+#assetQrLiquidation .liquidation-selected-label {
+    display: block;
+    font-size: 13px;
+    color: #777;
+    margin-bottom: 3px;
+}
+
+
+#assetQrLiquidation .liquidation-selected-type strong {
+    font-size: 20px;
+}
+
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+@media (max-width: 700px) {
+
+    #assetQrLiquidation .liquidation-type-buttons {
+        grid-template-columns: 1fr;
+    }
+}
+/* =========================================================
+   DROPDOWN CHỌN LOẠI THANH LÝ
+   ========================================================= */
+
+#assetQrLiquidation .liquidation-type-selector {
+    max-width: 600px;
+    margin: 20px auto;
+    padding: 20px;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+}
+
+    #assetQrLiquidation .liquidation-type-selector label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        font-size: 15px;
+    }
+
+#assetQrLiquidation .liquidation-object-select {
+    width: 100%;
+    height: 44px;
+    padding: 0 40px 0 14px;
+    font-size: 15px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    background-color: #fff;
+    cursor: pointer;
+    appearance: auto;
+}
+
+    #assetQrLiquidation .liquidation-object-select:focus {
+        outline: none;
+        border-color: #4a90e2;
+        box-shadow: 0 0 0 3px rgba(74,144,226,0.12);
+    }
+
+
+/* =========================================================
+   LOẠI ĐANG CHỌN
+   ========================================================= */
+
+#assetQrLiquidation .liquidation-selected-type {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    padding: 14px 18px;
+    border-radius: 10px;
+    background: #f5f5f5;
+}
+
+#assetQrLiquidation .liquidation-selected-label {
+    display: block;
+    font-size: 13px;
+    color: #777;
+    margin-bottom: 3px;
+}
+
+#assetQrLiquidation .liquidation-selected-type strong {
+    font-size: 20px;
+}
+.asset-tab-dropdown {
+    position: relative;
+    flex: 1;
+    min-width: 145px;
+}
+
+    .asset-tab-dropdown > .asset-tab {
+        width: 100%;
+    }
+
+.asset-tab-submenu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    min-width: 180px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.15);
+    padding: 6px;
+    z-index: 100;
+    border: 1px solid #e5e7eb;
+}
+
+.asset-tab-dropdown.open .asset-tab-submenu {
+    display: block;
+}
+
+.asset-tab-subitem {
+    display: block;
+    width: 100%;
+    border: none;
+    background: transparent;
+    text-align: left;
+    padding: 11px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #374151;
+    cursor: pointer;
+}
+
+    .asset-tab-subitem:hover {
+        background: #ecfdf5;
+        color: #047857;
+    }
