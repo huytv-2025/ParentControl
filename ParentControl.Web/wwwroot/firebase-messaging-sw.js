@@ -1,4 +1,13 @@
-﻿importScripts(
+// Chạm vào thông báo thì mở màn hình cảnh báo lớn (phải đăng ký trước Firebase)
+self.addEventListener("notificationclick", function (event) {
+    const url = event.notification.data && event.notification.data.url;
+    if (!url) return;
+    event.stopImmediatePropagation();
+    event.notification.close();
+    event.waitUntil(clients.openWindow(url));
+});
+
+importScripts(
     "https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"
 );
 
@@ -36,131 +45,22 @@ const messaging =
     firebase.messaging();
 
 
-messaging.onBackgroundMessage(
-    async function (payload) {
+messaging.onBackgroundMessage(async function (payload) {
+    const data = payload.data || {};
+    const title = data.title || "ParentControl";
+    const body = data.body || "Bạn có một cảnh báo mới.";
 
-        console.log(
-            "===================================="
-        );
+    const pages = await clients.matchAll({ type: "window", includeUncontrolled: true });
+    pages.filter(p => p.visibilityState === "visible")
+        .forEach(p => p.postMessage({ type: "PARENTCONTROL_ALERT", title, body }));
 
-        console.log(
-            "FCM BACKGROUND MESSAGE RECEIVED"
-        );
-
-        console.log(
-            "PAYLOAD:",
-            payload
-        );
-
-        console.log(
-            "===================================="
-        );
-
-
-        const title =
-            payload.data?.title ||
-            "ParentControl";
-
-
-        const body =
-            payload.data?.body ||
-            "Bạn có một cảnh báo mới.";
-
-
-        /*
-        =====================================================
-        TÌM TRANG PARENTCONTROL ĐANG MỞ
-        =====================================================
-        */
-
-        const windowClients =
-            await clients.matchAll({
-                type: "window",
-                includeUncontrolled: true
-            });
-
-
-        console.log(
-            "SỐ CLIENT ĐANG MỞ:",
-            windowClients.length
-        );
-
-
-        /*
-        =====================================================
-        NẾU PARENTCONTROL ĐANG MỞ
-        → GỬI MESSAGE VÀO app.js
-        → app.js sẽ gọi showBigAlert()
-        =====================================================
-        */
-
-        if (windowClients.length > 0) {
-
-            for (
-                const client of windowClients
-            ) {
-
-                console.log(
-                    "GỬI MESSAGE ĐẾN CLIENT:",
-                    client.url
-                );
-
-
-                client.postMessage({
-
-                    type:
-                        "PARENTCONTROL_ALERT",
-
-                    title:
-                        title,
-
-                    body:
-                        body
-                });
-            }
-
-
-            /*
-            Không gọi showNotification()
-            ở trường hợp này.
-
-            Vì chúng ta muốn popup HTML lớn.
-            */
-
-            return;
-        }
-
-
-        /*
-        =====================================================
-        KHÔNG CÓ TRANG PARENTCONTROL NÀO ĐANG MỞ
-        → Dùng notification hệ thống
-        =====================================================
-        */
-
-        console.log(
-            "KHÔNG CÓ CLIENT → HIỆN NOTIFICATION WINDOWS"
-        );
-
-
-        await self.registration.showNotification(
-
-            title,
-
-            {
-
-                body:
-                    body,
-
-                icon:
-                    "/favicon.ico",
-
-                badge:
-                    "/favicon.ico"
-
-            }
-
-        );
-
-    }
-);
+    // iPhone yêu cầu mỗi tin đẩy đều phải hiện thông báo
+    const query = new URLSearchParams({
+        title, body, minutes: data.minutes || "0", sent: Date.now()
+    });
+    await self.registration.showNotification(title, {
+        body,
+        icon: "/favicon.ico",
+        data: { url: "/canhbao.html?" + query }
+    });
+});

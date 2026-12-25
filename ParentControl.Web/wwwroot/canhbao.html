@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cảnh báo</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+     text-align:center;padding:20px;box-sizing:border-box;font-family:system-ui;background:#f5f6f8;color:#111827}
+h1{color:#dc2626;font-size:34px;margin:8px 0}
+.card{background:#fff;border-radius:24px;padding:32px 20px;width:100%;max-width:600px;font-size:24px;box-shadow:0 8px 30px #0002}
+#clock{font-size:56px;font-weight:bold;margin:12px}
+button{font-size:18px;border:0;border-radius:14px;padding:14px 20px;margin:12px 6px;color:#fff;background:#2563eb}
+#stop{background:#f59e0b}
+</style>
+</head>
+<body>
+<div style="font-size:72px">⚠️</div>
+<h1 id="title">THÔNG BÁO</h1>
+<div class="card" id="body"></div>
+<div id="clock"></div>
+<div><button id="read">🔊 Đọc thông báo</button><button id="stop">🔇 Dừng đọc</button></div>
+<script>
+const q = new URLSearchParams(location.search);
+const $ = id => document.getElementById(id);
+$("title").textContent = q.get("title") || "THÔNG BÁO";
+$("body").textContent = q.get("body") || "Bạn có một cảnh báo mới.";
+$("read").onclick = () => {
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance($("body").textContent);
+  u.lang = "vi-VN";
+  speechSynthesis.speak(u);
+};
+$("stop").onclick = () => speechSynthesis.cancel();
+
+const minutes = Number(q.get("minutes")) || 0;
+const end = (Number(q.get("sent")) || Date.now()) + minutes * 60000;
+function tick() {
+  const s = Math.max(0, Math.round((end - Date.now()) / 1000));
+  $("clock").textContent = s ? Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") : "Hết giờ!";
+}
+if (minutes > 0) { tick(); setInterval(tick, 1000); }
+</script>
+</body>
+</html>

@@ -472,7 +472,8 @@ namespace ParentControl.Web.Controllers
                             Data = new Dictionary<string, string>
                             {
                                 ["title"] = request.Title,
-                                ["body"] = request.Body
+                                ["body"] = request.Body,
+                                ["minutes"] = request.DurationMinutes.ToString()
                             },
                             Android = new AndroidConfig
                             {
