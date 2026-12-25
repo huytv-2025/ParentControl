@@ -654,7 +654,9 @@ async function enableNotification() {
         onclick="sendNotification('${device.deviceId}')">
         🔔 Gửi cảnh báo
     </button>
-
+<button type="button" onclick="sendEmergencyAlarm('${device.deviceId}')" style="background-color: #dc2626; color: white; font-weight: bold; padding: 6px 12px; border-radius: 6px; border: none; cursor: pointer; margin-left: 6px;">
+    🚨 Khẩn cấp (5x)
+</button>
     <button
         type="button"
         class="btn-camera-call"
@@ -3601,3 +3603,35 @@ function stopWebRtcCall() {
 // Cho phép thêm web vào Màn hình chính (iPhone cần để nhận thông báo)
 document.head.insertAdjacentHTML("beforeend",
     '<link rel="manifest" href="/manifest.json">');
+async function sendEmergencyAlarm(deviceId) {
+    if (!deviceId) {
+        alert("Không tìm thấy mã thiết bị!");
+        return;
+    }
+
+    const body = prompt("Nhập nội dung báo động khẩn cấp (để trống sẽ gửi mặc định):") 
+                 || "Con dừng sử dụng điện thoại ngay lập tức!";
+
+    try {
+        const res = await fetch(`${API_BASE_URL}/api/notification/emergency-alarm`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                deviceId: deviceId,
+                title: "🚨 BÁO ĐỘNG KHẨN CẤP",
+                body: body,
+                durationMinutes: 5
+            })
+        });
+
+        const data = await res.json();
+        if (data.success) {
+            alert("Đã phát lệnh báo động 5 lần liên tiếp tới thiết bị!");
+        } else {
+            alert("Lỗi: " + data.error);
+        }
+    } catch (err) {
+        alert("Lỗi kết nối server: " + err.message);
+    }
+}
+

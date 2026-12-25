@@ -879,8 +879,108 @@ namespace ParentControl.Web.Controllers
                 });
             }
         }
+    
+// =====================================================
+// 5. BÁO ĐỘNG KHẨN CẤP (GỬI DỒN DẬP CHO IPHONE / ANDROID)
+// =====================================================
+
+[HttpPost("emergency-alarm")]
+public async Task<IActionResult> SendEmergencyAlarm(
+    [FromBody] SendNotificationRequest request)
+{
+    if (request == null || string.IsNullOrWhiteSpace(request.DeviceId))
+    {
+        return BadRequest(new { success = false, error = "Thiếu DeviceId." });
     }
 
+    var device = await _context.NotificationDevices
+        .FirstOrDefaultAsync(x => x.DeviceId == request.DeviceId);
+
+    if (device == null)
+    {
+        return NotFound(new { success = false, error = "Không tìm thấy thiết bị." });
+    }
+
+    string title = string.IsNullOrWhiteSpace(request.Title)
+        ? "🚨 KHẨN CẤP TỪ BỐ MẸ"
+        : request.Title;
+
+    string body = string.IsNullOrWhiteSpace(request.Body)
+        ? "Dừng sử dụng điện thoại ngay lập tức!"
+        : request.Body;
+
+    // 1. Gửi luôn cho Windows Agent nếu là máy tính
+    await _hubContext.Clients
+        .Group(device.DeviceId)
+        .SendAsync("ParentControlAlert", title, body, request.DurationMinutes > 0 ? request.DurationMinutes : 5);
+
+    // 2. Nếu là điện thoại có FCM Token (iOS / Android) -> Gửi dồn dập 5 lần
+    if (!string.IsNullOrWhiteSpace(device.FcmToken))
+    {
+        _ = Task.Run(async () =>
+        {
+            for (int i = 1; i <= 5; i++)
+            {
+                try
+                {
+                    var message = new Message
+                    {
+                        Token = device.FcmToken,
+                        // BẮT BUỘC CÓ KHỐI NOTIFICATION ĐỂ IPHONE HIỆN BANNER + ĐỔ CHUÔNG
+                        Notification = new Notification
+                        {
+                            Title = $"{title} ({i}/5)",
+                            Body = body
+                        },
+                        Data = new Dictionary<string, string>
+                        {
+                            ["title"] = title,
+                            ["body"] = body,
+                            ["type"] = "emergency",
+                            ["count"] = i.ToString()
+                        },
+                        Apns = new ApnsConfig
+                        {
+                            Headers = new Dictionary<string, string>
+                            {
+                                ["apns-priority"] = "10" // Ưu tiên cao nhất trên iOS để đánh thức màn hình ngay lập tức
+                            },
+                            Aps = new Aps
+                            {
+                                Sound = "default" // Bắt buộc phát tiếng chuông mặc định của iPhone
+                            }
+                        },
+                        Webpush = new WebpushConfig
+                        {
+                            Headers = new Dictionary<string, string>
+                            {
+                                ["Urgency"] = "high"
+                            }
+                        }
+                    };
+
+                    await FirebaseMessaging.DefaultInstance.SendAsync(message);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"[EMERGENCY ALARM ERROR lần {i}]: {ex.Message}");
+                }
+
+                // Nghỉ 3 giây trước khi bắn tin tiếp theo để iPhone rung/kêu từng đợt rõ ràng
+                if (i < 5) await Task.Delay(3000);
+            }
+        });
+    }
+
+    return Ok(new
+    {
+        success = true,
+        message = "Đã kích hoạt báo động khẩn cấp 5 lần liên tiếp!",
+        deviceId = device.DeviceId,
+        deviceName = device.DeviceName
+    });
+}
+}
 
     // =========================================================
     // REQUEST ĐĂNG KÝ FCM
