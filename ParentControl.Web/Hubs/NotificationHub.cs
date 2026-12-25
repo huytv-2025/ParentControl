@@ -1,17 +1,10 @@
-﻿using Microsoft.AspNetCore.SignalR;
+using Microsoft.AspNetCore.SignalR;
 using ParentControl.Web.Data;
 
 namespace ParentControl.Web.Hubs
 {
     public class NotificationHub : Hub
     {
-        private readonly ApplicationDbContext _context;
-
-        public NotificationHub(
-            ApplicationDbContext context)
-        {
-            _context = context;
-        }
 
         // =====================================================
         // ĐĂNG KÝ DEVICE VÀO GROUP

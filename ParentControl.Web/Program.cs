@@ -4,23 +4,22 @@ using Microsoft.EntityFrameworkCore;
 using ParentControl.Web.Data;
 using ParentControl.Web.Hubs;
 
-
+AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<ParentControlDbContext>(options =>
-    options.UseSqlServer(
+    options.UseNpgsql(
         builder.Configuration.GetConnectionString("DefaultConnection")));
+
 // =====================================================
-// FIREBASE
+// FIREBASE (Render dùng Secret File trong /etc/secrets)
 // =====================================================
 
-var credentialPath = Path.Combine(
-    builder.Environment.ContentRootPath,
-    "Firebase",
-    "firebase-admin.json"
-);
+var firebasePath = File.Exists("/etc/secrets/firebase-admin.json")
+    ? "/etc/secrets/firebase-admin.json"
+    : Path.Combine(builder.Environment.ContentRootPath, "Firebase", "firebase-admin.json");
 
 var credential = CredentialFactory.FromFile(
-    credentialPath,
+    firebasePath,
     "service_account"
 );
 
@@ -34,10 +33,9 @@ FirebaseApp.Create(new AppOptions
 // =====================================================
 
 builder.Services.AddControllersWithViews();
-
 builder.Services.AddSignalR();
-
 builder.Services.AddControllers();
+builder.Services.AddDangNhap();
 
 // =====================================================
 // CORS
@@ -65,7 +63,7 @@ builder.Services.AddCors(options =>
 // =====================================================
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(
+    options.UseNpgsql(
         builder.Configuration.GetConnectionString("DefaultConnection")
     )
 );
@@ -83,18 +81,14 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-
 app.UseStaticFiles();
-
 app.UseRouting();
 
-// =====================================================
-// CORS PHẢI ĐẶT SAU UseRouting
-// =====================================================
-
+// CORS phải đặt sau UseRouting
 app.UseCors("ParentControlCors");
 
-app.UseAuthorization();
+// Đăng nhập (đã gồm UseAuthentication và UseAuthorization)
+app.UseDangNhap();
 
 // =====================================================
 // CONTROLLERS + SIGNALR
