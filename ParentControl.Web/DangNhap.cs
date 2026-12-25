@@ -45,6 +45,12 @@ public static class DangNhap
         app.UseAuthentication();
         app.UseAuthorization();
 
+        app.MapGet("/logout", async (HttpContext ctx) =>
+        {
+            await ctx.SignOutAsync(Cookie);
+            return Results.Redirect("/login");
+        }).AllowAnonymous();
+
         app.MapGet("/login", () => Page("")).AllowAnonymous();
 
         app.MapPost("/login", async (HttpContext ctx) =>

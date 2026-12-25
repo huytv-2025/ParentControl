@@ -1,0 +1,6 @@
+{
+  "name": "ParentControl",
+  "short_name": "ParentControl",
+  "start_url": "/",
+  "display": "standalone"
+}

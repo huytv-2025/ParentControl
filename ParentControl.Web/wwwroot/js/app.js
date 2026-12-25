@@ -183,6 +183,14 @@ if ("serviceWorker" in navigator && navigator.serviceWorker) {
             }
 
 
+            if (/Android/i.test(navigator.userAgent)) {
+                return "Android";
+            }
+
+            if (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) {
+                return "iOS";
+            }
+
             return "Windows";
         }
 
@@ -200,6 +208,10 @@ if ("serviceWorker" in navigator && navigator.serviceWorker) {
             if (platform === "iOS") {
 
                 return "iPhone";
+            }
+
+            if (platform === "Android") {
+                return "Điện thoại Android";
             }
 
 
@@ -229,6 +241,12 @@ if ("serviceWorker" in navigator && navigator.serviceWorker) {
 async function enableNotification() {
 
     try {
+        if ("Notification" in window &&
+            await Notification.requestPermission() !== "granted") {
+            alert("Bạn chưa cho phép thông báo.");
+            return;
+        }
+
 
         if (!messaging) {
             throw new Error(
@@ -3580,3 +3598,6 @@ function stopWebRtcCall() {
         "===== WEBRTC CALL STOPPED ====="
     );
 }
+// Cho phép thêm web vào Màn hình chính (iPhone cần để nhận thông báo)
+document.head.insertAdjacentHTML("beforeend",
+    '<link rel="manifest" href="/manifest.json">');
