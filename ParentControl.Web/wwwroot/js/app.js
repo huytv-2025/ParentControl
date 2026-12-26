@@ -1546,46 +1546,50 @@ async function enableNotification() {
     // HIỂN THỊ POPUP CẢNH BÁO
     // =====================================================
 
-    function showBigAlert(title, body) {
+   function showBigAlert(title, body) {
+    let overlay = document.getElementById("alertOverlay");
+    let titleElement = document.getElementById("alertTitle");
+    let bodyElement = document.getElementById("alertBody");
 
-        const overlay =
-            document.getElementById("alertOverlay");
+    if (!overlay) {
+        overlay = document.createElement("div");
+        overlay.id = "alertOverlay";
+        overlay.style.cssText = `
+            position: fixed; inset: 0; z-index: 999999;
+            background: rgba(185, 28, 28, 0.96); color: #fff;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            text-align: center; padding: 24px; font-family: sans-serif;
+        `;
+        overlay.innerHTML = `
+            <div style="font-size: 56px; margin-bottom: 12px;">🚨</div>
+            <h1 id="alertTitle" style="font-size: 28px; font-weight: bold; margin-bottom: 12px;"></h1>
+            <p id="alertBody" style="font-size: 20px; margin-bottom: 28px;"></p>
+            <button type="button" onclick="document.getElementById('alertOverlay').style.display='none'" 
+                style="padding: 12px 32px; font-size: 18px; font-weight: bold; border: none; border-radius: 8px; background: #fff; color: #b91c1c; cursor: pointer;">
+                ĐÃ HIỂU
+            </button>
+        `;
+        document.body.appendChild(overlay);
 
-        const titleElement =
-            document.getElementById("alertTitle");
-
-        const bodyElement =
-            document.getElementById("alertBody");
-
-
-        if (!overlay) {
-
-            console.error(
-                "Không tìm thấy alertOverlay"
-            );
-
-            return;
-        }
-
-
-        titleElement.innerText =
-            title || "ParentControl";
-
-
-        bodyElement.innerText =
-            body || "Bạn có một cảnh báo mới.";
-
-
-        // Hiện popup
-        overlay.style.display = "flex";
-
-
-        // Tự động đọc
-        speakAlert(
-            title || "ParentControl",
-            body || "Bạn có một cảnh báo mới."
-        );
+        titleElement = document.getElementById("alertTitle");
+        bodyElement = document.getElementById("alertBody");
     }
+
+    const finalTitle = title || "ParentControl";
+    const finalBody = body || "Bạn có một cảnh báo mới.";
+
+    if (titleElement) titleElement.innerText = finalTitle;
+    if (bodyElement) bodyElement.innerText = finalBody;
+
+    // Hiện popup toàn màn hình
+    overlay.style.display = "flex";
+
+    // Tự động đọc (giữ nguyên tính năng cũ của bạn)
+    if (typeof speakAlert === "function") {
+        speakAlert(finalTitle, finalBody);
+    }
+}
+
     // =====================================================
     // NÚT ĐỌC THÔNG BÁO
     // =====================================================
