@@ -184,7 +184,7 @@ namespace ParentControl.Agent
 
                 _signalRService = new SignalRService(
                    "https://parentcontrol-8h0v.onrender.com/notificationHub",
-                    "MAY-CON-001"
+                   LayDeviceId()
                 );
                 _signalRService.WebRtcOfferReceived +=
     OnWebRtcOfferReceived;
@@ -209,7 +209,7 @@ namespace ParentControl.Agent
 
                 Console.WriteLine("================================");
                 Console.WriteLine("ParentControl Agent đã kết nối.");
-                Console.WriteLine("DeviceId: MAY-CON-001");
+              Console.WriteLine("DeviceId: " + LayDeviceId());
                 Console.WriteLine("Đang chờ cảnh báo...");
                 Console.WriteLine("================================");
             }
@@ -247,7 +247,21 @@ int durationMinutes)
         // =====================================================
         // WEBRTC - AGENT NHẬN OFFER TỪ WEB
         // =====================================================
-
+private static string LayDeviceId()
+{
+    var dir = Path.Combine(Environment.GetFolderPath(
+        Environment.SpecialFolder.LocalApplicationData), "ParentControl.Agent");
+    var file = Path.Combine(dir, "device-id.txt");
+    if (File.Exists(file))
+    {
+        var cu = File.ReadAllText(file).Trim();
+        if (cu.Length > 0) return cu;
+    }
+    Directory.CreateDirectory(dir);
+    var id = Guid.NewGuid().ToString();
+    File.WriteAllText(file, id);
+    return id;
+}
         private void OnWebRtcOfferReceived(
             string deviceId,
             string offerJson)

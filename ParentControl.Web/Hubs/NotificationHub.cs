@@ -1,116 +1,69 @@
 using Microsoft.AspNetCore.SignalR;
+using Microsoft.EntityFrameworkCore;
 using ParentControl.Web.Data;
+using ParentControl.Web.Models;
 
 namespace ParentControl.Web.Hubs
 {
     public class NotificationHub : Hub
     {
+        private readonly ApplicationDbContext _db;
 
-        // =====================================================
-        // ĐĂNG KÝ DEVICE VÀO GROUP
-        // =====================================================
-        // =====================================================
-        // WEBRTC - WEB GỬI OFFER CHO AGENT
-        // =====================================================
+        public NotificationHub(ApplicationDbContext db) => _db = db;
 
-        public async Task SendWebRtcOffer(
-    string deviceId,
-    string offerJson)
+        private string Nha => DangNhap.Nha(Context.User);
+        private string NhomWeb => "web:" + Nha;
+
+        // Thiết bị này có thuộc nhà đang kết nối không?
+        private async Task<bool> CuaNha(string deviceId)
         {
-            try
-            {
-                Console.WriteLine("====================================");
-                Console.WriteLine("===== WEBRTC OFFER RECEIVED BY HUB =====");
-                Console.WriteLine("DeviceId = " + deviceId);
-                Console.WriteLine("OfferJson = " + offerJson);
-                Console.WriteLine("====================================");
+            if (string.IsNullOrWhiteSpace(deviceId)) return false;
+            var key = "dev:" + deviceId;
+            if (Context.Items.ContainsKey(key)) return true;
 
-                if (string.IsNullOrWhiteSpace(deviceId))
-                {
-                    Console.WriteLine(
-                        "❌ WEBRTC OFFER: DeviceId rỗng.");
-
-                    return;
-                }
-
-                if (string.IsNullOrWhiteSpace(offerJson))
-                {
-                    Console.WriteLine(
-                        "❌ WEBRTC OFFER: OfferJson rỗng.");
-
-                    return;
-                }
-
-                await Clients
-                    .Group(deviceId)
-                    .SendAsync(
-                        "WebRtcOffer",
-                        deviceId,
-                        offerJson);
-
-                Console.WriteLine(
-                    "===== WEBRTC OFFER SENT TO AGENT =====");
-
-                Console.WriteLine(
-                    "Group = " + deviceId);
-
-                Console.WriteLine("====================================");
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(
-                    "===== WEBRTC OFFER HUB ERROR =====");
-
-                Console.WriteLine(ex.ToString());
-
-                throw;
-            }
+            var nha = Nha;
+            var ok = await _db.NotificationDevices
+                .AnyAsync(x => x.DeviceId == deviceId && x.FamilyCode == nha);
+            if (ok) Context.Items[key] = true;
+            return ok;
         }
+
+        // Trang web của nhà nào vào nhóm nhà đó
+        public override async Task OnConnectedAsync()
+        {
+            if (Context.User?.IsInRole("device") != true)
+                await Groups.AddToGroupAsync(Context.ConnectionId, NhomWeb);
+            await base.OnConnectedAsync();
+        }
+
         public async Task RegisterDevice(string deviceId)
         {
-            Console.WriteLine("====================================");
-            Console.WriteLine("===== SIGNALR RegisterDevice =====");
-            Console.WriteLine($"ConnectionId = {Context.ConnectionId}");
-            Console.WriteLine($"DeviceId = '{deviceId}'");
+            if (string.IsNullOrWhiteSpace(deviceId)) return;
 
-            try
+            // Máy Windows mới: tự thêm vào đúng nhà (nhà xác định theo DeviceKey)
+            if (Context.User?.IsInRole("device") == true &&
+                !await _db.NotificationDevices.AnyAsync(x => x.DeviceId == deviceId))
             {
-                if (string.IsNullOrWhiteSpace(deviceId))
+                var name = Context.GetHttpContext()?.Request.Headers["X-Device-Name"].ToString();
+                _db.NotificationDevices.Add(new NotificationDevice
                 {
-                    Console.WriteLine(
-                        "ERROR: DeviceId is empty!");
-
-                    return;
-                }
-
-                await Groups.AddToGroupAsync(
-                    Context.ConnectionId,
-                    deviceId);
-
-                Console.WriteLine(
-                    $"SUCCESS: Device registered: {deviceId}");
-
-                Console.WriteLine("====================================");
+                    DeviceId = deviceId,
+                    DeviceName = string.IsNullOrWhiteSpace(name) ? "Máy tính" : name,
+                    Platform = "Windows",
+                    FamilyCode = Nha,
+                    CreatedAt = DateTime.Now,
+                    LastSeen = DateTime.Now
+                });
+                await _db.SaveChangesAsync();
             }
-            catch (Exception ex)
+
+            if (!await CuaNha(deviceId))
             {
-                Console.WriteLine(
-                    "===== REGISTER DEVICE ERROR =====");
-
-                Console.WriteLine(
-                    ex.ToString());
-
-                Console.WriteLine(
-                    "================================");
-
-                throw;
+                Console.WriteLine($"RegisterDevice bị từ chối: {deviceId} / {Nha}");
+                return;
             }
+            await Groups.AddToGroupAsync(Context.ConnectionId, deviceId);
         }
-
-
-        // =====================================================
-        // CẬP NHẬT ACTIVITY TỪ AGENT
-        // =====================================================
 
         public async Task UpdateActivity(
             string deviceId,
@@ -120,215 +73,79 @@ namespace ParentControl.Web.Hubs
             string windowTitle,
             long usageSeconds)
         {
-            if (string.IsNullOrWhiteSpace(deviceId))
-                return;
+            if (!await CuaNha(deviceId)) return;
 
-            Console.WriteLine(
-                "====================================");
-
-            Console.WriteLine(
-                "===== DEVICE ACTIVITY =====");
-
-            Console.WriteLine(
-                $"DeviceId = {deviceId}");
-
-            Console.WriteLine(
-                $"IsBrowserActive = {isBrowserActive}");
-
-            Console.WriteLine(
-                $"Browser = {browserName}");
-
-            Console.WriteLine(
-                $"Application = {applicationName}");
-
-            Console.WriteLine(
-                $"WindowTitle = {windowTitle}");
-
-            Console.WriteLine(
-                $"UsageSeconds = {usageSeconds}");
-
-            Console.WriteLine(
-                "====================================");
-
-
-            // Gửi cho Web quản lý
-            await Clients.All.SendAsync(
+            await Clients.Group(NhomWeb).SendAsync(
                 "DeviceActivityUpdated",
-
                 deviceId,
-
                 isBrowserActive,
-
                 browserName ?? "",
-
                 applicationName ?? "",
-
                 windowTitle ?? "",
-
                 usageSeconds);
         }
-
-
-        // =====================================================
-        // GỬI CẢNH BÁO ÂM THANH
-        // =====================================================
-
-        public async Task SendVoiceAlert(
-    string deviceId,
-    string title,
-    string body,
-    string soundId,
-    int durationMinutes)
-        {
-            Console.WriteLine("====================================");
-            Console.WriteLine("===== SIGNALR SEND VOICE ALERT =====");
-            Console.WriteLine($"DeviceId = '{deviceId}'");
-            Console.WriteLine($"Title = '{title}'");
-            Console.WriteLine($"Body = '{body}'");
-            Console.WriteLine($"SoundId = '{soundId}'");
-            Console.WriteLine("====================================");
-
-            if (string.IsNullOrWhiteSpace(deviceId))
-            {
-                Console.WriteLine(
-                    "VOICE ERROR: DeviceId is empty!");
-
-                return;
-            }
-
-            if (string.IsNullOrWhiteSpace(soundId))
-            {
-                Console.WriteLine(
-                    "VOICE ERROR: SoundId is empty!");
-
-                return;
-            }
-
-            try
-            {
-                await Clients.Group(deviceId).SendAsync(
-    "ParentControlVoiceAlert",
-    title ?? "ParentControl",
-    body ?? "Bạn có một cảnh báo âm thanh.",
-    soundId,
-    durationMinutes);
-                Console.WriteLine($"DurationMinutes = {durationMinutes}");
-                Console.WriteLine(
-                    "===== VOICE ALERT SENT TO GROUP =====");
-
-                Console.WriteLine(
-                    $"Group = '{deviceId}'");
-
-                Console.WriteLine(
-                    $"SoundId = '{soundId}'");
-
-                Console.WriteLine(
-                    "====================================");
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(
-                    "===== VOICE ALERT SEND ERROR =====");
-
-                Console.WriteLine(ex.ToString());
-
-                Console.WriteLine(
-                    "====================================");
-
-                throw;
-            }
-        }
-
-        // =====================================================
-        // MÁY NHẬN ĐÃ NHẬN ÂM THANH
-        // =====================================================
-
 
         public async Task VoicePlaybackAcknowledged(
             string deviceId,
             string soundId,
             bool playedSuccessfully)
         {
-            Console.WriteLine(
-                "====================================");
+            if (!await CuaNha(deviceId)) return;
 
-            Console.WriteLine(
-                "===== VOICE PLAYBACK ACK =====");
-
-            Console.WriteLine(
-                $"DeviceId = {deviceId}");
-
-            Console.WriteLine(
-                $"SoundId = {soundId}");
-
-            Console.WriteLine(
-                $"PlayedSuccessfully = {playedSuccessfully}");
-
-            Console.WriteLine(
-                "====================================");
-
-
-            // Gửi kết quả về Web quản lý
-            await Clients.All.SendAsync(
-                "VoicePlaybackAcknowledged",
-
+            // Tên sự kiện khớp với app.js
+            await Clients.Group(NhomWeb).SendAsync(
+                "DeviceVoicePlaybackAcknowledged",
                 deviceId,
-
                 soundId,
-
                 playedSuccessfully);
         }
-        public async Task StartWebRtcCall(
-    string deviceId,
-    string callId)
-        {
-            if (string.IsNullOrWhiteSpace(deviceId))
-                return;
 
-            if (string.IsNullOrWhiteSpace(callId))
-                return;
+        public async Task SendVoiceAlert(
+            string deviceId,
+            string title,
+            string body,
+            string soundId,
+            int durationMinutes)
+        {
+            if (string.IsNullOrWhiteSpace(soundId) || !await CuaNha(deviceId)) return;
 
             await Clients.Group(deviceId).SendAsync(
-                "WebRtcCallRequested",
-                callId);
+                "ParentControlVoiceAlert",
+                title ?? "ParentControl",
+                body ?? "Bạn có một cảnh báo âm thanh.",
+                soundId,
+                durationMinutes);
         }
-        
-        public async Task SendWebRtcAnswer(
-    string deviceId,
-    string callId,
-    string answer)
-        {
-            if (string.IsNullOrWhiteSpace(deviceId) ||
-                string.IsNullOrWhiteSpace(callId) ||
-                string.IsNullOrWhiteSpace(answer))
-                return;
 
-            await Clients.Group(deviceId).SendAsync(
-                "WebRtcAnswer",
-                callId,
-                answer);
-        }
-        public async Task EndWebRtcCall(
-    string deviceId,
-    string callId)
+        public async Task SendWebRtcOffer(string deviceId, string offerJson)
         {
-            if (string.IsNullOrWhiteSpace(deviceId) ||
-                string.IsNullOrWhiteSpace(callId))
-                return;
-
-            await Clients.Group(deviceId).SendAsync(
-                "WebRtcCallEnded",
-                callId);
+            if (string.IsNullOrWhiteSpace(offerJson) || !await CuaNha(deviceId)) return;
+            await Clients.Group(deviceId).SendAsync("WebRtcOffer", deviceId, offerJson);
         }
+
+        public async Task StartWebRtcCall(string deviceId, string callId)
+        {
+            if (string.IsNullOrWhiteSpace(callId) || !await CuaNha(deviceId)) return;
+            await Clients.Group(deviceId).SendAsync("WebRtcCallRequested", callId);
+        }
+
+        public async Task SendWebRtcAnswer(string deviceId, string callId, string answer)
+        {
+            if (string.IsNullOrWhiteSpace(callId) || string.IsNullOrWhiteSpace(answer) ||
+                !await CuaNha(deviceId)) return;
+            await Clients.Group(deviceId).SendAsync("WebRtcAnswer", callId, answer);
+        }
+
+        public async Task EndWebRtcCall(string deviceId, string callId)
+        {
+            if (string.IsNullOrWhiteSpace(callId) || !await CuaNha(deviceId)) return;
+            await Clients.Group(deviceId).SendAsync("WebRtcCallEnded", callId);
+        }
+
         public async Task JoinAssetQrSession(string sessionId)
         {
-            if (string.IsNullOrWhiteSpace(sessionId))
-                return;
-
-            await Groups.AddToGroupAsync(
-                Context.ConnectionId,
-                "AssetQr:" + sessionId
-            );
+            if (string.IsNullOrWhiteSpace(sessionId)) return;
+            await Groups.AddToGroupAsync(Context.ConnectionId, "AssetQr:" + sessionId);
         }
     }
 }

@@ -11,11 +11,22 @@ using Microsoft.Extensions.Options;
 public static class DangNhap
 {
     private const string Cookie = CookieAuthenticationDefaults.AuthenticationScheme;
+    public const string ChuNha = "huy";   // nhà của bạn (dùng AppPassword, DeviceKey cũ)
+
+    public static string Nha(ClaimsPrincipal? user) => user?.FindFirst("family")?.Value ?? ChuNha;
+
+    // Nhà của bạn: AppPassword / DeviceKey. Nhà khác: tự dùng Mã nhà (từ 16 ký tự).
+    public static string? TimNha(string input, string? matKhauChuNha)
+    {
+        if (!string.IsNullOrEmpty(matKhauChuNha) && Same(input, matKhauChuNha)) return ChuNha;
+        if (input.Length < 16) return null;
+        // Database chỉ lưu dạng băm, không lưu Mã nhà thật
+        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(input)));
+    }
 
     public static void AddDangNhap(this IServiceCollection services)
     {
         services.AddAuthentication("chon")
-            // Máy con gửi header X-Device-Key, còn lại dùng cookie
             .AddPolicyScheme("chon", null, o => o.ForwardDefaultSelector = ctx =>
                 ctx.Request.Headers.ContainsKey("X-Device-Key") ? "thietbi" : Cookie)
             .AddScheme<AuthenticationSchemeOptions, KhoaThietBi>("thietbi", null)
@@ -26,11 +37,20 @@ public static class DangNhap
                 o.Cookie.SameSite = SameSiteMode.Lax;
             });
 
-        // Phụ huynh vào được mọi nơi, máy con chỉ vào được /notificationHub
+        // admin: mọi nơi; nhà khác: chỉ phần ParentControl; máy con: chỉ hub
         services.AddAuthorization(o => o.FallbackPolicy = new AuthorizationPolicyBuilder()
-            .RequireAssertion(c => c.User.IsInRole("admin") ||
-                (c.User.IsInRole("device") && c.Resource is HttpContext h &&
-                 h.Request.Path.StartsWithSegments("/notificationHub")))
+            .RequireAssertion(c =>
+            {
+                if (c.User.IsInRole("admin")) return true;
+                if (c.Resource is not HttpContext h) return false;
+                var path = h.Request.Path;
+                if (path.StartsWithSegments("/notificationHub"))
+                    return c.User.IsInRole("device") || c.User.IsInRole("parent");
+                return c.User.IsInRole("parent") &&
+                    (path == "/" || path.StartsWithSegments("/Home") ||
+                     path.StartsWithSegments("/api/notification") ||
+                     path.StartsWithSegments("/api/voice"));
+            })
             .Build());
 
         services.Configure<HubOptions>(o => o.AddFilter(new LocThietBi()));
@@ -56,15 +76,17 @@ public static class DangNhap
         app.MapPost("/login", async (HttpContext ctx) =>
         {
             var input = (await ctx.Request.ReadFormAsync())["password"].ToString();
-            if (!Same(input, password))
+            var found = TimNha(input.Trim(), password);
+            if (found == null)
             {
                 await Task.Delay(2000);
-                return Page("Sai mật khẩu");
+                return Page("Mã nhà phải từ 16 ký tự");
             }
             var id = new ClaimsIdentity(new[]
             {
-                new Claim(ClaimTypes.Name, "admin"),
-                new Claim(ClaimTypes.Role, "admin")
+                new Claim(ClaimTypes.Name, found),
+                new Claim(ClaimTypes.Role, found == ChuNha ? "admin" : "parent"),
+                new Claim("family", found)
             }, Cookie);
             await ctx.SignInAsync(Cookie, new ClaimsPrincipal(id),
                 new AuthenticationProperties { IsPersistent = true });
@@ -80,7 +102,7 @@ public static class DangNhap
         <!doctype html><meta charset="utf-8">
         <meta name="viewport" content="width=device-width,initial-scale=1">
         <form method="post" style="max-width:300px;margin:80px auto;font:16px system-ui">
-          <h3>Đăng nhập</h3>
+          <h3>Nhập Mã nhà hoặc mật khẩu</h3>
           <input type="password" name="password" required autofocus style="width:100%;padding:8px">
           <p style="color:red">{error}</p>
           <button style="padding:8px 16px">Vào</button>
@@ -94,12 +116,16 @@ public class KhoaThietBi(IOptionsMonitor<AuthenticationSchemeOptions> options,
 {
     protected override Task<AuthenticateResult> HandleAuthenticateAsync()
     {
-        var key = config["DeviceKey"];
-        if (string.IsNullOrEmpty(key) || key.Length < 20 ||
-            !DangNhap.Same(Request.Headers["X-Device-Key"].ToString(), key))
-            return Task.FromResult(AuthenticateResult.Fail("Sai khóa thiết bị"));
+        var found = DangNhap.TimNha(
+            Request.Headers["X-Device-Key"].ToString().Trim(), config["DeviceKey"]);
+        if (found == null)
+            return Task.FromResult(AuthenticateResult.Fail("Sai Mã nhà"));
 
-        var id = new ClaimsIdentity(new[] { new Claim(ClaimTypes.Role, "device") }, Scheme.Name);
+        var id = new ClaimsIdentity(new[]
+        {
+            new Claim(ClaimTypes.Role, "device"),
+            new Claim("family", found)
+        }, Scheme.Name);
         return Task.FromResult(AuthenticateResult.Success(
             new AuthenticationTicket(new ClaimsPrincipal(id), Scheme.Name)));
     }
@@ -113,7 +139,8 @@ public class LocThietBi : IHubFilter
     public ValueTask<object?> InvokeMethodAsync(HubInvocationContext context,
         Func<HubInvocationContext, ValueTask<object?>> next)
     {
-        if (context.Context.User?.IsInRole("admin") != true &&
+        var user = context.Context.User;
+        if (user?.IsInRole("admin") != true && user?.IsInRole("parent") != true &&
             !ChoPhep.Contains(context.HubMethodName))
             throw new HubException("Máy con không được dùng lệnh này.");
         return next(context);
