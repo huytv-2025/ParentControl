@@ -24,6 +24,8 @@
     .voice-status { margin-top: 8px; font-weight: bold; }
     #selectedDeviceInfo { background: #eef4ff; border-radius: 8px; padding: 10px 14px; font-weight: bold; }
     #webRtcPanel video { width: 320px; max-width: 100%; background: #000; border-radius: 8px; }
+    .pc-controls { display: grid; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid #ddd; }
+    .pc-controls select { flex: 1; min-width: 0; }
 </style>
 
 <div class="pc">
@@ -40,10 +42,6 @@
 
     <section>
         <h2>📱💻 Thiết bị đã đăng ký</h2>
-        <div class="row-x" style="margin-bottom:12px">
-            <button type="button" id="btnSelectAllDevices">☑️ Chọn tất cả</button>
-            <button type="button" id="btnUnselectAllDevices">⬜ Bỏ chọn tất cả</button>
-        </div>
         <div id="deviceList">Đang tải...</div>
     </section>
 
@@ -61,43 +59,28 @@
         </div>
     </section>
 
-    <section>
-        <h2>📢 Gửi âm thanh đến thiết bị đã chọn</h2>
-        <div id="selectedDeviceInfo">Chưa chọn thiết bị nào</div>
-
-        <div class="box row-x" style="margin-top:12px">
-            <label for="txtDurationMinutes">⏱️ Đếm ngược (phút):</label>
-            <input type="number" id="txtDurationMinutes" min="0" step="1" value="0" style="width:100px" />
-            <small class="text-muted">0 = không đếm. Áp dụng cho “Gửi cảnh báo” và gửi âm thanh.</small>
-        </div>
-
-        <div class="box">
-            <b>🔊 Âm thanh có sẵn</b>
-            <div class="row-x" style="margin-top:8px">
-                <select id="selectSound" aria-label="Âm thanh có sẵn">
-                    <option value="">-- Chọn âm thanh --</option>
-                    <option value="canhbao1">Hết giờ chơi (mẫu 1)</option>
-                    <option value="canhbao2">Hết giờ chơi (mẫu 2)</option>
-                    <option value="canhbao3">Hết giờ chơi - mẹ</option>
-                </select>
-                <button type="button" id="btnSendPresetVoice" disabled>📢 Gửi âm thanh có sẵn</button>
-            </div>
-            <div id="presetVoiceStatus"></div>
-            <div id="voiceSendingStatus" style="display:none;margin-top:8px;font-weight:bold"></div>
-        </div>
-
-        <div class="box">
-            <b>🎙️ Ghi âm cảnh báo</b>
-            <div class="row-x" style="margin-top:8px">
-                <button type="button" id="btnStartRecord">🎙️ Bắt đầu ghi âm</button>
-                <button type="button" id="btnStopRecord" disabled>🛑 Dừng ghi âm</button>
-                <button type="button" id="btnSendVoiceAlert" disabled>📢 Gửi bản ghi âm</button>
-            </div>
-            <div id="recordStatus">Chưa ghi âm</div>
-            <audio id="audioPreview" controls style="display:none;width:100%;max-width:500px"></audio>
-            <div id="voiceSendStatus"></div>
-        </div>
+    <section class="box" data-pc="all">
+        <h2>📢 Gửi cho tất cả thiết bị</h2>
     </section>
+
+    <!-- Phần tử ẩn để app.js dùng lại, không xóa -->
+    <div id="pcTools" style="display:none">
+        <input type="number" id="txtDurationMinutes" value="0" />
+        <select id="selectSound">
+            <option value="">-- Chọn âm thanh --</option>
+            <option value="canhbao1">Hết giờ chơi (mẫu 1)</option>
+            <option value="canhbao2">Hết giờ chơi (mẫu 2)</option>
+            <option value="canhbao3">Hết giờ chơi - mẹ</option>
+        </select>
+        <button type="button" id="btnSendPresetVoice" disabled></button>
+        <button type="button" id="btnStartRecord"></button>
+        <button type="button" id="btnStopRecord" disabled></button>
+        <button type="button" id="btnSendVoiceAlert" disabled></button>
+        <div id="presetVoiceStatus"></div>
+        <div id="recordStatus"></div>
+        <audio id="audioPreview" controls style="display:none;width:100%"></audio>
+        <div id="voiceSendStatus"></div>
+    </div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
@@ -117,6 +100,7 @@
 
     function renderDevices(devices) {
         var list = document.getElementById("deviceList");
+        pcRestoreTools();
         list.innerHTML = "";
         pcNames = {};
 
@@ -139,15 +123,13 @@
                     <span>${pcEsc(device.platform)}</span>
                 </div>
                 <div class="dev-body">
-                    <label class="dev-pick">
-                        <input type="checkbox" class="device-checkbox" value="${id}">
-                        Chọn để gửi âm thanh
-                    </label>
+                    <input type="checkbox" class="device-checkbox" value="${id}" hidden>
                     <div class="dev-actions">
-                        <button type="button" onclick="sendNotification('${id}')">🔔 Gửi cảnh báo</button>
+                        <button type="button" onclick="pcSetDuration(this); sendNotification('${id}')">🔔 Gửi cảnh báo</button>
                         <button type="button" class="danger" onclick="sendEmergencyAlarm('${id}')">🚨 Khẩn cấp (5x)</button>
                         <button type="button" class="btn-camera-call" data-device-id="${id}">📹 Gọi camera</button>
                     </div>
+                    <div class="pc-audio"></div>
                     <div class="voice-status" style="display:none"></div>
                     <div class="device-activity">⏳ Đang chờ dữ liệu hoạt động...</div>
                     <details style="margin-top:8px;color:#666">
@@ -155,7 +137,7 @@
                         <small style="overflow-wrap:anywhere">DeviceId: ${id}<br>Hoạt động: ${pcEsc(device.lastSeen || "Chưa có")}</small>
                     </details>
                 </div>`;
-            card.querySelector(".device-checkbox").addEventListener("change", updateSelectedDeviceInfo);
+            card.querySelector(".pc-audio").appendChild(pcControls(device.deviceId));
             list.appendChild(card);
         });
     }
@@ -165,22 +147,110 @@
         updateSelectedDeviceInfo();
     }
 
+    var pcRecId = null;
+    var pcBusy = false;
+
+    function pcEl(id) { return document.getElementById(id); }
+
     function updateSelectedDeviceInfo() {
-        var names = Array.from(document.querySelectorAll(".device-checkbox:checked"))
-            .map(function (box) { return pcNames[box.value] || box.value; });
-
-        document.getElementById("selectedDeviceInfo").innerText = names.length
-            ? "✅ Gửi đến (" + names.length + "): " + names.join(", ")
-            : "Chưa chọn thiết bị nào. Hãy tích chọn trên thẻ thiết bị ở trên.";
-
         updateVoiceSendButton();
         updatePresetVoiceSendButton();
     }
 
+    // Tạo bộ điều khiển âm thanh cho một thiết bị ("all" = tất cả)
+    function pcControls(id) {
+        var box = document.createElement("div");
+        box.className = "pc-controls";
+        box.dataset.id = id;
+        box.innerHTML = `
+            <label>⏱️ Đếm ngược <input type="number" class="pc-min" min="0" step="1" value="0" style="width:80px"> phút</label>
+            <div class="row-x">
+                <select class="pc-sound" aria-label="Âm thanh có sẵn">${pcEl("selectSound").innerHTML}</select>
+                <button type="button" class="pc-preset">📢 Gửi âm thanh</button>
+            </div>
+            <div class="row-x">
+                <button type="button" class="pc-record">🎙️ Ghi âm</button>
+                <button type="button" class="pc-send" disabled>📢 Gửi bản ghi</button>
+            </div>
+            <div class="pc-status"></div>`;
+        box.querySelector(".pc-preset").onclick = function () { pcSend(box, false); };
+        box.querySelector(".pc-send").onclick = function () { pcSend(box, true); };
+        box.querySelector(".pc-record").onclick = function () { pcRecord(box); };
+        return box;
+    }
+
+    function pcSetDuration(element) {
+        var scope = element.closest(".device-item");
+        pcEl("txtDurationMinutes").value = scope.querySelector(".pc-min").value;
+    }
+
+    function pcRestoreTools() {
+        ["presetVoiceStatus", "recordStatus", "audioPreview", "voiceSendStatus"]
+            .forEach(function (id) { pcEl("pcTools").appendChild(pcEl(id)); });
+    }
+
+    function pcRecord(box) {
+        if (!pcEl("btnStopRecord").disabled) {
+            pcEl("btnStopRecord").click();
+        } else {
+            pcRecId = box.dataset.id;
+            var status = box.querySelector(".pc-status");
+            status.append(pcEl("recordStatus"), pcEl("audioPreview"), pcEl("voiceSendStatus"));
+            pcEl("audioPreview").style.display = "none";
+            pcEl("voiceSendStatus").innerText = "";
+            pcEl("btnStartRecord").click();
+        }
+    }
+
+    async function pcSend(box, isRecording) {
+        var id = box.dataset.id;
+        var sound = box.querySelector(".pc-sound").value;
+        if (pcBusy) return;
+        if (!isRecording && !sound) { alert("Bạn chưa chọn âm thanh."); return; }
+
+        document.querySelectorAll(".device-checkbox").forEach(function (c) {
+            c.checked = id === "all" || c.value === id;
+        });
+        pcEl("txtDurationMinutes").value = box.querySelector(".pc-min").value;
+
+        pcBusy = true;
+        pcRefresh();
+        try {
+            if (isRecording) {
+                await sendVoiceAlert();
+            } else {
+                box.querySelector(".pc-status").appendChild(pcEl("presetVoiceStatus"));
+                pcEl("selectSound").value = sound;
+                await sendPresetVoice();
+            }
+        } finally {
+            pcBusy = false;
+            pcRefresh();
+        }
+    }
+
+    function pcRefresh() {
+        var recording = !pcEl("btnStopRecord").disabled;
+        document.querySelectorAll(".pc-controls").forEach(function (box) {
+            var mine = box.dataset.id === pcRecId;
+            var record = box.querySelector(".pc-record");
+            record.innerText = recording && mine ? "🛑 Dừng ghi âm" : "🎙️ Ghi âm";
+            record.disabled = pcBusy || (recording && !mine);
+            box.querySelector(".pc-preset").disabled = pcBusy;
+            box.querySelector(".pc-send").disabled =
+                pcBusy || recording || !mine || recordedAudioBlob === null;
+        });
+    }
+
+    document.querySelector('[data-pc="all"]').appendChild(pcControls("all"));
+    new MutationObserver(pcRefresh).observe(pcEl("recordStatus"), { childList: true, characterData: true, subtree: true });
+
     function showVoiceSendingStatus(deviceId, message) {
-        var status = document.getElementById("voiceSendingStatus");
-        status.style.display = "block";
-        status.innerText = message + " - " + (pcNames[deviceId] || deviceId);
+        var status = document.querySelector('.device-item[data-device-id="' + deviceId + '"] .voice-status');
+        if (status) {
+            status.style.display = "block";
+            status.innerText = message;
+        }
     }
 
     document.addEventListener("click", function (event) {
