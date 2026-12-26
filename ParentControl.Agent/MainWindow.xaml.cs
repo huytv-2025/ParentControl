@@ -183,7 +183,7 @@ namespace ParentControl.Agent
                 Console.WriteLine("===== CREATING SIGNALR SERVICE =====");
 
                 _signalRService = new SignalRService(
-                    "https://overtimidly-ungoggled-isaura.ngrok-free.dev/notificationHub",
+                   "https://parentcontrol-8h0v.onrender.com/notificationHub",
                     "MAY-CON-001"
                 );
                 _signalRService.WebRtcOfferReceived +=

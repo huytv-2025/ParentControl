@@ -55,7 +55,8 @@ namespace ParentControl.Agent.Services
             _connection =
                 new HubConnectionBuilder()
 
-                    .WithUrl(_hubUrl)
+                    .WithUrl(_hubUrl, o => o.Headers["X-Device-Key"] =
+    Environment.GetEnvironmentVariable("PC_DEVICE_KEY") ?? "")
 
                     // =================================================
                     // QUAN TRỌNG:
